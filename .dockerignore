@@ -1,0 +1,8 @@
+# Keep secrets and collected data out of the image; data is mounted at /app/data/engine.
+*
+!requirements.txt
+!engine_app.py
+!config
+!src
+!web
+**/__pycache__

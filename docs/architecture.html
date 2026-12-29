@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Discovery engine architecture</title>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600&amp;family=Source+Serif+4:wght@600&amp;display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Libre Franklin', system-ui, sans-serif; background: #ffffff; color: #151a21; padding: 32px; }
+.frame { max-width: 960px; margin: 0 auto; }
+.eyebrow { font-family: ui-monospace, 'DejaVu Sans Mono', monospace; font-size: 11px; letter-spacing: 0.14em; color: #525c6a; margin-bottom: 8px; }
+h1 { font-family: 'Source Serif 4', Georgia, serif; font-size: 28px; font-weight: 600; margin-bottom: 8px; }
+.diagram-container { width: 100%; overflow-x: auto; }
+svg { width: 100%; min-width: 960px; display: block; }
+.notes { border-top: 1px solid #dde1e7; margin-top: 8px; padding-top: 12px; font-size: 13px; line-height: 1.5; color: #525c6a; }
+@media print { .diagram-container { overflow-x: visible; } svg { min-width: 0; } }
+</style>
+</head>
+<body>
+<div class="frame">
+<p class="eyebrow">ARCHITECTURE &middot; 12ECA8A + LOCAL CHANGES</p>
+<h1>From public posts to a dashboard and answers</h1>
+<div class="diagram-container">
+<svg viewBox="0 48 960 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="architecture-title architecture-desc">
+<title id="architecture-title">Discovery engine architecture</title>
+<desc id="architecture-desc">Posts are collected, read and coded by Claude, built into a database and dashboard, and served on this machine, with a model used only for Ask.</desc>
+<defs><marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#525c6a"/></marker></defs>
+<rect x="0" y="48" width="960" height="360" fill="#ffffff"/>
+<path d="M 208,104 H 232 Q 240,104 240,112 V 141 Q 240,149 248,149 H 272" fill="none" stroke="#525c6a" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M 208,216 H 232 Q 240,216 240,208 V 179 Q 240,171 248,171 H 272" fill="none" stroke="#525c6a" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M 448,160 H 512" fill="none" stroke="#525c6a" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M 688,160 H 752" fill="none" stroke="#525c6a" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M 868,192 V 320" fill="none" stroke="#525c6a" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M 360,192 V 248 Q 360,256 368,256 H 804 Q 812,256 812,264 V 320" fill="none" stroke="#525c6a" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M 752,352 H 688" fill="none" stroke="#525c6a" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M 512,352 H 448" fill="none" stroke="#525c6a" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M 272,352 H 208" fill="none" stroke="#525c6a" stroke-width="1.2" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+<rect x="455" y="139" width="50" height="12" rx="2" fill="#ffffff"/><text x="480" y="148" fill="#525c6a" font-size="8" letter-spacing="0.06em" font-family="ui-monospace, 'DejaVu Sans Mono', monospace" text-anchor="middle">BATCHES</text>
+<rect x="689" y="139" width="62" height="12" rx="2" fill="#ffffff"/><text x="720" y="148" fill="#525c6a" font-size="8" letter-spacing="0.06em" font-family="ui-monospace, 'DejaVu Sans Mono', monospace" text-anchor="middle">TAG FILES</text>
+<rect x="555" y="235" width="62" height="12" rx="2" fill="#ffffff"/><text x="586" y="244" fill="#525c6a" font-size="8" letter-spacing="0.06em" font-family="ui-monospace, 'DejaVu Sans Mono', monospace" text-anchor="middle">POST TEXT</text>
+<rect x="879" y="251" width="38" height="12" rx="2" fill="#ffffff"/><text x="898" y="260" fill="#525c6a" font-size="8" letter-spacing="0.06em" font-family="ui-monospace, 'DejaVu Sans Mono', monospace" text-anchor="middle">CODES</text>
+<rect x="698" y="331" width="44" height="12" rx="2" fill="#ffffff"/><text x="720" y="340" fill="#525c6a" font-size="8" letter-spacing="0.06em" font-family="ui-monospace, 'DejaVu Sans Mono', monospace" text-anchor="middle">WRITES</text>
+<rect x="461" y="331" width="38" height="12" rx="2" fill="#ffffff"/><text x="480" y="340" fill="#525c6a" font-size="8" letter-spacing="0.06em" font-family="ui-monospace, 'DejaVu Sans Mono', monospace" text-anchor="middle">READS</text>
+<rect x="212" y="331" width="56" height="12" rx="2" fill="#ffffff"/><text x="240" y="340" fill="#525c6a" font-size="8" letter-spacing="0.06em" font-family="ui-monospace, 'DejaVu Sans Mono', monospace" text-anchor="middle">ASK ONLY</text>
+<rect x="32" y="72" width="176" height="64" rx="6" fill="#ffffff"/><rect x="32" y="72" width="176" height="64" rx="6" fill="#f9f9fa" stroke="#b4b8be" stroke-width="1"/><text x="120" y="100" fill="#151a21" font-size="12" font-weight="600" font-family="'Libre Franklin', system-ui, sans-serif" text-anchor="middle">Public APIs</text><text x="120" y="118" fill="#525c6a" font-size="9" font-family="ui-monospace, 'DejaVu Sans Mono', monospace" text-anchor="middle">forums, GitHub, YouTube</text>
+<rect x="32" y="184" width="176" height="64" rx="6" fill="#ffffff"/><rect x="32" y="184" width="176" height="64" rx="6" fill="#eef0f2" stroke="#525c6a" stroke-width="1"/><text x="120" y="212" fill="#151a21" font-size="12" font-weight="600" font-family="'Libre Franklin', system-ui, sans-serif" text-anchor="middle">Earlier exports</text><text x="120" y="230" fill="#525c6a" font-size="9" font-family="ui-monospace, 'DejaVu Sans Mono', monospace" text-anchor="middle">app reviews, listings</text>
+<rect x="272" y="128" width="176" height="64" rx="6" fill="#ffffff"/><rect x="272" y="128" width="176" height="64" rx="6" fill="#f3f4f6" stroke="#525c6a" stroke-width="1"/><text x="360" y="156" fill="#151a21" font-size="12" font-weight="600" font-family="'Libre Franklin', system-ui, sans-serif" text-anchor="middle">Collected posts</text><text x="360" y="174" fill="#525c6a" font-size="9" font-family="ui-monospace, 'DejaVu Sans Mono', monospace" text-anchor="middle">corpus.jsonl</text>
+<rect x="512" y="128" width="176" height="64" rx="6" fill="#ffffff"/><rect x="512" y="128" width="176" height="64" rx="6" fill="#fbeceb" stroke="#c0362c" stroke-width="1"/><text x="600" y="156" fill="#151a21" font-size="12" font-weight="600" font-family="'Libre Franklin', system-ui, sans-serif" text-anchor="middle">Claude reads</text><text x="600" y="174" fill="#525c6a" font-size="9" font-family="ui-monospace, 'DejaVu Sans Mono', monospace" text-anchor="middle">codes each post</text>
+<rect x="752" y="128" width="176" height="64" rx="6" fill="#ffffff"/><rect x="752" y="128" width="176" height="64" rx="6" fill="#f3f4f6" stroke="#525c6a" stroke-width="1"/><text x="840" y="156" fill="#151a21" font-size="12" font-weight="600" font-family="'Libre Franklin', system-ui, sans-serif" text-anchor="middle">Tagged posts</text><text x="840" y="174" fill="#525c6a" font-size="9" font-family="ui-monospace, 'DejaVu Sans Mono', monospace" text-anchor="middle">tags.jsonl, quotes matched</text>
+<rect x="752" y="320" width="176" height="64" rx="6" fill="#ffffff"/><rect x="752" y="320" width="176" height="64" rx="6" fill="#ffffff" stroke="#151a21" stroke-width="1"/><text x="840" y="348" fill="#151a21" font-size="12" font-weight="600" font-family="'Libre Franklin', system-ui, sans-serif" text-anchor="middle">Build</text><text x="840" y="366" fill="#525c6a" font-size="9" font-family="ui-monospace, 'DejaVu Sans Mono', monospace" text-anchor="middle">engine.py build</text>
+<rect x="512" y="320" width="176" height="64" rx="6" fill="#ffffff"/><rect x="512" y="320" width="176" height="64" rx="6" fill="#f3f4f6" stroke="#525c6a" stroke-width="1"/><text x="600" y="348" fill="#151a21" font-size="12" font-weight="600" font-family="'Libre Franklin', system-ui, sans-serif" text-anchor="middle">Outputs</text><text x="600" y="366" fill="#525c6a" font-size="9" font-family="ui-monospace, 'DejaVu Sans Mono', monospace" text-anchor="middle">engine.db, dashboard.html</text>
+<rect x="272" y="320" width="176" height="64" rx="6" fill="#ffffff"/><rect x="272" y="320" width="176" height="64" rx="6" fill="#ffffff" stroke="#151a21" stroke-width="1"/><text x="360" y="348" fill="#151a21" font-size="12" font-weight="600" font-family="'Libre Franklin', system-ui, sans-serif" text-anchor="middle">Local server</text><text x="360" y="366" fill="#525c6a" font-size="9" font-family="ui-monospace, 'DejaVu Sans Mono', monospace" text-anchor="middle">Findings, Records, Ask</text>
+<rect x="32" y="320" width="176" height="64" rx="6" fill="#ffffff"/><rect x="32" y="320" width="176" height="64" rx="6" fill="#ffffff" stroke="#525c6a" stroke-width="1" stroke-dasharray="4,3"/><text x="120" y="348" fill="#151a21" font-size="12" font-weight="600" font-family="'Libre Franklin', system-ui, sans-serif" text-anchor="middle">LLM API</text><text x="120" y="366" fill="#525c6a" font-size="9" font-family="ui-monospace, 'DejaVu Sans Mono', monospace" text-anchor="middle">writes Ask answers</text>
+</svg>
+</div>
+<p class="notes">The pipeline is run by hand. By default the server listens on this machine only.</p>
+</div>
+</body>
+</html>

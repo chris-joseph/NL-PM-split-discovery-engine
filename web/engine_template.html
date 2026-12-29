@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Group Expense Split Discovery Engine</title>
+<style>
+/*__FONTS__*/
+/* Layout: newsroom graphic. Masthead, one filter line, then charts read top to bottom; quotes sit beside (wide) or under the clicked row (narrow). */
+:root{
+  --ground:#fff; --ink:#151a21; --soft:#525c6a; --faint:#8a929e; --line:#dde1e7; --wash:#f3f5f7;
+  --stuck:#c0362c; --wait:#2b6cb0; --have:#d5dae1; --mark:#ffe9a8;
+  --ui:Franklin,"Libre Franklin","Franklin Gothic Medium","Helvetica Neue",sans-serif;
+  --voice:Serif4,"Source Serif 4","Noto Serif","Noto Serif Devanagari",Georgia,serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --ground:#10141a; --ink:#e9edf2; --soft:#a9b2be; --faint:#7d8693; --line:#2a313b; --wash:#181e26;
+  --stuck:#e0645a; --wait:#4a90d6; --have:#39424f; --mark:#5c4a12; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --ground:#10141a; --ink:#e9edf2; --soft:#a9b2be; --faint:#7d8693; --line:#2a313b; --wash:#181e26;
+  --stuck:#e0645a; --wait:#4a90d6; --have:#39424f; --mark:#5c4a12; color-scheme:dark}
+html.embed,html.embed[data-theme]{--ground:transparent; --ink:var(--foreground,#151a21); --soft:var(--muted-foreground,#525c6a); --line:var(--border,#dde1e7)}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--ground);color:var(--ink);font:400 15px/1.45 var(--ui)}
+button,select,input{font:inherit;color:inherit}
+button{background:none;border:0;padding:0;cursor:pointer;text-align:inherit}
+button:disabled{cursor:default;color:inherit}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--wait);outline-offset:2px}
+a{color:inherit}
+.page{max-width:1240px;margin:0 auto;padding:36px 24px 72px}
+.embed .page{padding:4px 0 8px}
+
+.masthead{display:flex;flex-wrap:wrap;gap:6px 24px;align-items:baseline;justify-content:space-between;padding:0 0 10px;margin:0 0 26px;border-bottom:4px solid var(--ink)}
+.masthead .brand{font-size:19px;font-weight:850;letter-spacing:-.01em;text-decoration:none}
+.masthead nav{display:flex;gap:18px;font-size:14px}
+.masthead nav[hidden]{display:none}
+.masthead nav a{color:var(--soft);font-weight:600;text-decoration:none;border-bottom:2px solid transparent;padding:2px 0}
+.masthead nav a[aria-current="page"]{color:var(--ink);font-weight:750;border-bottom-color:var(--ink)}
+header h1{margin:0;font-weight:850;font-size:clamp(30px,5.4vw,54px);line-height:1.02;letter-spacing:-.022em;text-wrap:balance}
+header p{margin:12px 0 0;max-width:68ch;font-size:16px;color:var(--soft)}
+header p b{color:var(--ink);font-weight:700}
+
+.filters{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;margin:22px 0 8px;padding:10px 0;border-top:2px solid var(--ink);border-bottom:1px solid var(--line);font-size:14px}
+.seg{display:flex;flex-wrap:wrap;gap:2px 16px}
+.seg button{font-weight:500;color:var(--soft);border-bottom:2px solid transparent;padding:2px 0}
+.seg button[aria-pressed="true"]{color:var(--ink);font-weight:750;border-bottom-color:var(--ink)}
+.filters label{display:flex;gap:6px;align-items:center;color:var(--soft)}
+.filters select{background:transparent;border:0;border-bottom:1px solid var(--faint);font-weight:600;padding:2px 0;max-width:180px}
+.filters select option{background:#fff;color:#151a21}
+#reset{margin-left:auto;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+#reset[hidden]{display:none}
+
+.cols{display:block}
+h2{margin:44px 0 4px;font-size:clamp(21px,3vw,28px);font-weight:800;letter-spacing:-.012em;line-height:1.12;text-wrap:balance}
+.dek{margin:0 0 14px;color:var(--soft);font-size:14px;max-width:70ch}
+.note{margin:10px 0 14px;font-size:14px;max-width:70ch}
+.note button{border:0;background:none;padding:0;font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer;color:inherit}
+.key{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:13px;color:var(--soft);margin:0 0 10px}
+.key i{display:inline-block;width:14px;height:10px;margin-right:6px}
+.swatch-stuck,.bar.stuck{background:var(--stuck)}
+.swatch-wait,.bar.wait{background:repeating-linear-gradient(135deg,var(--wait) 0 3px,color-mix(in srgb,var(--wait) 45%,transparent) 3px 5px)}
+.dim{opacity:.4}
+.num{font-variant-numeric:tabular-nums}
+
+/* collected */
+.src{display:grid;grid-template-columns:130px minmax(0,1fr) 112px 132px;gap:12px;align-items:center;padding:3px 0;border-bottom:1px solid var(--line);font-size:14px}
+.src.head{color:var(--faint);font-size:12px;border-bottom-color:var(--faint)}
+.src button.name{font-weight:600}
+.track{position:relative;height:12px}
+.track span{position:absolute;left:0;top:0;bottom:0;border-radius:0 3px 3px 0}
+.track .all{background:var(--have)}
+.track .read{background:var(--faint)}
+.track .rel{background:var(--ink)}
+.src .of{text-align:right;color:var(--soft)}
+.src .of b{color:var(--ink)}
+.key .swatch-all{background:var(--have)}.key .swatch-read{background:var(--faint)}.key .swatch-rel{background:var(--ink)}
+.years{display:flex;align-items:flex-end;gap:2px;height:26px}
+.years i{flex:1;position:relative;background:var(--have);min-height:1px}
+.years i b,.years i u{position:absolute;left:0;right:0;bottom:0;background:var(--faint)}
+.years i b{background:var(--ink)}
+
+/* journey */
+.grid3{display:grid;grid-template-columns:minmax(150px,232px) repeat(var(--n),minmax(0,1fr));column-gap:14px;align-items:center}
+.colhead{font-size:13px;font-weight:700;line-height:1.2;padding:0 0 6px;border-bottom:2px solid var(--ink);align-self:stretch;display:flex;flex-direction:column;justify-content:flex-end}
+.colhead span{font-weight:400;color:var(--faint)}
+.stage{margin-top:2px;padding:14px 0 6px;border-bottom:1px solid var(--line)}
+.stage .title{display:flex;gap:10px;align-items:baseline;grid-column:1;grid-row:1}
+.stage .n{flex:none;width:22px;height:22px;border-radius:50%;background:var(--ink);color:var(--ground);font-size:12px;font-weight:800;display:grid;place-items:center;align-self:center}
+.embed .stage .n{color:var(--background,#fff)}
+.stage h3{margin:0;font-size:17px;font-weight:800;letter-spacing:-.008em;line-height:1.15}
+.stage .sub{grid-column:1;grid-row:2;font-size:12px;color:var(--faint);padding-left:32px}
+.stage .share{font-size:19px;font-weight:300;color:var(--soft);grid-row:1 / span 2;align-self:center}
+.reason{padding:2px 0}
+.reason>.label{padding-left:32px;font-size:13.5px;line-height:1.2}
+.cell{display:flex;align-items:center;gap:6px;min-height:22px;width:100%}
+.cell .bar{height:13px;border-radius:0 4px 4px 0;min-width:1px;flex:none}
+.cell .v{font-size:12px;color:var(--soft);font-variant-numeric:tabular-nums}
+.cell:hover .v{color:var(--ink);font-weight:700}
+.cell.zero .bar{min-width:0}
+.more{font-size:12px;color:var(--faint);padding:2px 0 4px 32px;text-decoration:underline;text-underline-offset:3px}
+
+/* do / ask */
+.pair{display:grid;grid-template-columns:minmax(0,1fr) 190px minmax(0,1fr);column-gap:14px;padding:7px 0;border-bottom:1px solid var(--line);align-items:start}
+.pair.head{font-size:13px;font-weight:700;border-bottom:2px solid var(--ink)}
+.pair .who{text-align:center;font-size:13.5px;font-weight:650;line-height:1.2}
+.pair .who span{display:block;font-weight:400;font-size:12px;color:var(--faint)}
+.pair .who i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+.side .line{display:flex;align-items:center;gap:6px;width:100%}
+.side.left .line{flex-direction:row-reverse}
+.side .bar{height:14px;background:var(--ink);flex:none;min-width:1px}
+.side.left .bar{border-radius:4px 0 0 4px}
+.side.right .items{flex-direction:column;align-items:flex-start;margin-top:0;font-size:13px}
+.side.right b{color:var(--ink);display:inline-block;min-width:2.6em}
+.side .v{font-size:12px;font-weight:700;font-variant-numeric:tabular-nums}
+.side .items{display:flex;flex-wrap:wrap;gap:0 10px;font-size:12px;color:var(--soft);margin-top:2px}
+.side.left .items,.pair.head .left{justify-content:flex-end;text-align:right}
+.side .items button:hover{color:var(--ink);text-decoration:underline}
+
+/* heat */
+.scroll{overflow-x:auto}
+.heat{display:grid;grid-template-columns:200px repeat(9,minmax(48px,1fr));gap:2px;min-width:660px;font-size:12px}
+.heat .h{align-self:end;text-align:center;font-weight:700;line-height:1.15;padding-bottom:4px}
+.heat .h span{display:block;font-weight:400;color:var(--faint)}
+.heat .r{font-size:13px;line-height:1.15;align-self:center;padding-right:6px}
+.heat button.c{height:30px;text-align:center;font-variant-numeric:tabular-nums;font-size:12px;border-radius:2px}
+.heat button.c.thin{opacity:.45}
+.heat button.c.hot{color:#fff}
+
+/* ends */
+.duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px 34px}
+.duo h3{margin:0 0 4px;padding-bottom:5px;font-size:13px;border-bottom:2px solid var(--ink)}
+.tally{display:grid;grid-template-columns:150px minmax(0,1fr) 34px;gap:8px;align-items:center;width:100%;padding:4px 0;font-size:13px;line-height:1.2}
+.tally .bar{display:flex;height:13px;background:var(--have);border-radius:0 4px 4px 0;overflow:hidden;min-width:2px}
+.tally .bar i{background:var(--stuck)}
+.tally .v{text-align:right;font-variant-numeric:tabular-nums;color:var(--soft)}
+
+/* time */
+.multiples{display:grid;grid-template-columns:repeat(auto-fill,minmax(178px,1fr));gap:18px 22px}
+.mult h3{margin:0;font-size:13.5px;font-weight:700;line-height:1.15;min-height:31px}
+.mult .peak{font-size:12px;color:var(--faint);margin-bottom:4px}
+.mult .plot{display:flex;align-items:flex-end;gap:2px;height:64px;border-bottom:1px solid var(--faint)}
+.mult .plot button{flex:1;height:100%;display:flex;align-items:flex-end}
+.mult .plot span{display:block;width:100%;border-radius:3px 3px 0 0}
+.mult .axis{display:flex;justify-content:space-between;font-size:11px;color:var(--faint)}
+
+/* quotes */
+#reader{margin:14px 0 18px;padding:16px 18px;background:var(--wash);border-radius:6px}
+.embed #reader{background:var(--card,#f3f5f7)}
+#reader header{display:flex;gap:12px;align-items:baseline;justify-content:space-between}
+#reader h3{margin:0;font-size:16px;font-weight:800;line-height:1.2}
+#reader .count{font-size:12px;color:var(--soft);margin:2px 0 8px}
+#clear{font-size:13px;font-weight:700;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+.q{margin:0;padding:11px 0;border-top:1px solid var(--line)}
+.q blockquote{margin:0;font-family:var(--voice);font-size:16px;line-height:1.45;overflow-wrap:anywhere}
+.q mark{background:var(--mark);color:inherit;padding:0 1px}
+.q .tr{font-family:var(--voice);font-style:italic;font-size:14px;color:var(--soft);margin-top:4px}
+.q .meta{font-size:12px;color:var(--faint);margin-top:4px}
+#moreQuotes{margin-top:8px;font-size:13px;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+
+
+#tip{position:fixed;z-index:9;pointer-events:none;background:var(--ink);color:#fff;font-size:12px;line-height:1.35;padding:6px 9px;border-radius:4px;max-width:260px}
+:root[data-theme="dark"] #tip{color:#10141a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #tip{color:#10141a}}
+.embed #tip{background:#151a21;color:#fff}
+
+@media (min-width:1180px){
+  html:not(.embed) .cols{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:0 34px;align-items:start}
+  html:not(.embed) aside{position:sticky;top:14px;overflow:auto;margin-top:44px}
+  html:not(.embed) aside #reader{margin:0}
+}
+@media (max-width:640px){
+  .page{padding:24px 16px 56px}
+  .embed .page{padding:4px 0 8px}
+  .grid3{grid-template-columns:repeat(var(--n),minmax(0,1fr));column-gap:8px}
+  .grid3>.label,.grid3>.title,.grid3>.sub{grid-column:1 / -1}
+  .stage .sub{grid-row:auto}
+  .grid3>.corner{display:none}
+  .stage .share{grid-row:auto;font-size:15px}
+  .reason>.label{padding-left:0;margin-top:4px}
+  .more{padding-left:0}
+  .pair{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .pair .who{grid-column:1 / -1;grid-row:1;text-align:left;margin-bottom:3px}
+  .pair .who span{display:inline;margin-left:6px}
+  .src{grid-template-columns:100px minmax(0,1fr) 92px;gap:8px}
+  .src .years,.src .yh{display:none}
+}
+@media (prefers-reduced-motion:no-preference){.cell .bar,.side .bar,.track span{transition:width .25s ease}}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="masthead">
+    <span class="brand">Group Expense Split Discovery Engine</span>
+    <nav id="pages" aria-label="Pages" hidden><a href="/" aria-current="page">Findings</a><a href="/records">Records</a><a href="/sources">Sources</a><a href="/ask">Ask</a></nav>
+  </div>
+  <header>
+    <h1>From split to settled</h1>
+    <p id="lede"></p>
+  </header>
+  <nav class="filters" aria-label="Filters">
+    <div class="seg" id="types"></div>
+    <label for="fGroup">Group <select id="fGroup"></select></label>
+    <label for="fSince">Since <select id="fSince"></select></label>
+    <label for="fLoans"><input type="checkbox" id="fLoans"> Include cash loans</label>
+    <label for="fLimits"><input type="checkbox" id="fLimits" checked> Include daily-limit posts</label>
+    <button id="reset" hidden>Reset</button>
+  </nav>
+
+  <div class="cols">
+    <main>
+      <section id="s-journey">
+        <h2>Where it gets stuck, step by step</h2>
+        <p class="dek">Each bar is the share of that column's posts that name the reason at that step. Click a bar to read the posts.</p>
+        <div class="key"><span><i class="swatch-stuck"></i>Got stuck</span><span><i class="swatch-wait"></i>Chose to wait</span></div>
+        <p class="note" id="limitNote" hidden></p>
+        <div id="journey"></div>
+      </section>
+      <div id="slot"></div>
+
+      <section id="s-pair">
+        <h2>What people already do, and what they want</h2>
+        <p class="dek">For each reason: the share of posts that describe a workaround (left), and what people say or plainly imply they want, as a number of posts (right). A complaint about the entry limit counts as wanting it gone.</p>
+        <div id="pairs" data-host></div>
+      </section>
+
+      <section id="s-groups">
+        <h2>Who runs into what</h2>
+        <p class="dek" id="groupDek"></p>
+        <div class="scroll" data-host><div class="heat" id="heat"></div></div>
+      </section>
+
+      <section id="s-ends">
+        <h2>How it ends, and how money moves</h2>
+        <p class="dek">Only posts that say. The red part of a bar is posts describing a bad experience. Cash loans are a large share of unpaid money; tick “Include cash loans” to see them.</p>
+        <div class="duo" data-host><div id="ends"></div><div id="channels"></div></div>
+      </section>
+
+      <section id="s-time">
+        <h2>When it was said</h2>
+        <p class="dek" id="timeDek"></p>
+        <div class="multiples" id="time" data-host></div>
+      </section>
+
+      <section id="s-collected">
+        <h2>What was collected</h2>
+        <p class="dek" id="sourceDek"></p>
+        <div class="key"><span><i class="swatch-all"></i>Collected</span><span id="keyRead"><i class="swatch-read"></i>Read</span><span><i class="swatch-rel"></i>Relevant</span></div>
+        <div id="sources" data-host></div>
+      </section>
+    </main>
+    <aside id="side"></aside>
+  </div>
+</div>
+<div id="tip" hidden></div>
+
+<script>
+const D = /*__DATA__*/null;
+// rows arrive as one string, a base-36 digit per column
+if (D) D.rows = (D.rows.match(/.{12}/g) || []).map(s => Array.from(s, (c, i) => { const v = parseInt(c, 36); return i === 2 && v ? v + D.yearBase : v; }));
+const C = D.codes;
+// row columns
+const T = 0, SRC = 1, YEAR = 2, STAGE = 3, DRV = 4, SET = 5, WRK = 6, NEED = 7, LOAN = 8, POL = 9, OUT = 10, CHN = 11;
+const idx = (f, c) => C[f].indexOf(c);
+const WAIT = new Set(["bat", "net", "sml"].map(c => idx("driver", c)));
+const NAMES = {
+  stage: { spl: "Agree the split", log: "Record it", chk: "Check who owes what", pay: "Pay back", rec: "Mark it settled", col: "Chase what is open", aft: "Aftermath" },
+  driver: { bat: "Waiting for trip or month end", net: "Letting it even out", awk: "Awkward to chase", ref: "Ignored, refused or stalled", brk: "Cannot afford it", fgt: "Forgotten", amt: "Share felt unfair", mth: "Balance hard to trust", itm: "Cannot settle one item", pfr: "Paying or recording is clumsy", sml: "Too small to chase", lim: "Daily limit or paywall", fit: "App cannot record what happened", eff: "Too much work to record", rel: "Errors, sync, lost data", join: "Others not on the app", nag: "Pop-ups and unwanted notices", mny: "Too many separate payments" },
+  setting: { trp: "Trips", flt: "Flatmates", cpl: "Couples", frd: "Friends", fam: "Family", col: "Work", din: "Dining out", dat: "Dates", evt: "Events", uns: "Group not stated" },
+  outcome: { set: "Settled without trouble", dly: "Settled late or still pending", unp: "Never paid", wof: "Written off", dsp: "Ended in a dispute", hrm: "Relationship harmed" },
+  channel: { csh: "Cash", upi: "UPI or Indian wallet", bnk: "Bank transfer or card", p2p: "PayPal, Venmo and similar", app: "Inside the splitting app", rot: "Taking turns", ntd: "Netted against other debts" },
+  workaround: { man: "spreadsheet or notes", trn: "take turns", pot: "pool money first", wof: "let it go", ask: "ask directly", tac: "social pressure", leg: "written or legal", hak: "trick the app", swi: "switch app", sep: "pay own share", rte: "re-route debts", dec: "stop lending" },
+  need: { prt: "settle part of a bill", rem: "reminders", pin: "pay inside the app", bdn: "show why I owe", acc: "correct maths", ntg: "net across groups", cnf: "confirm it is settled", und: "undo and history", fre: "no entry limits", cap: "faster entry", spr: "flexible splits", cur: "currencies", arc: "archive old balances", shr: "export or share", sgn: "join without sign-up", own: "see my own spending", oth: "something else" },
+};
+const name = (f, i) => NAMES[f][C[f][i]] || C[f][i];
+const APPS = { "Gpay In": "Google Pay", "Phonepe": "PhonePe", "Settleup": "Settle Up", "Splitkaro": "SplitKaro" };
+const $ = id => document.getElementById(id);
+const fmt = n => n.toLocaleString("en-US");
+const pct = (a, b) => b ? 100 * a / b : 0;
+const pctText = v => v === 0 ? "0" : v < 1 ? "<1%" : Math.round(v) + "%";
+
+function el(tag, props = {}, ...kids) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) {
+    if (v === null || v === undefined || v === false) continue;
+    if (k === "text") node.textContent = v;
+    else if (k === "class") node.className = v;
+    else if (k === "style") node.style.cssText = v;
+    else if (k.startsWith("on")) node.addEventListener(k.slice(2), v);
+    else node.setAttribute(k, v === true ? "" : v);
+  }
+  node.append(...kids.filter(k => k !== null && k !== undefined && k !== false));
+  return node;
+}
+
+/* ---------- state ---------- */
+const state = { type: -1, group: -1, since: 0, loans: false, limits: true };
+let sel = null, shown = 6;
+
+const rowPasses = (r, skip = {}) =>
+  (skip.type || state.type < 0 || r[T] === state.type) &&
+  (skip.group || state.group < 0 || r[SET] === state.group) &&
+  (!state.since || r[YEAR] >= state.since) &&
+  (state.loans || !r[LOAN]) &&
+  (skip.limits || state.limits || r[DRV] !== idx("driver", "lim"));
+const view = skip => D.rows.filter(r => rowPasses(r, skip));
+const matches = (r, s) =>
+  (s.d === undefined || r[DRV] === s.d) && (s.st === undefined || r[STAGE] === s.st) &&
+  (s.g === undefined || r[SET] === s.g) && (s.t === undefined || r[T] === s.t) &&
+  (s.src === undefined || r[SRC] === s.src) && (s.w === undefined || r[WRK] === s.w) &&
+  (s.n === undefined || r[NEED] === s.n) && (s.o === undefined || r[OUT] === s.o) && (s.c === undefined || r[CHN] === s.c) && (s.y === undefined || Math.max(r[YEAR], D.firstYear - 1) === s.y) &&
+  (!s.hasW || r[WRK] > 0);
+
+/* ---------- tooltip and selection ---------- */
+function tip(node, text) {
+  const show = e => {
+    const t = $("tip"); t.textContent = text; t.hidden = false;
+    const box = node.getBoundingClientRect();
+    const x = e.clientX ?? box.left, y = e.clientY ?? box.top;
+    t.style.left = Math.max(6, Math.min(x + 12, innerWidth - t.offsetWidth - 6)) + "px";
+    t.style.top = Math.max(6, y - t.offsetHeight - 10) + "px";
+  };
+  node.addEventListener("mousemove", show);
+  node.addEventListener("focus", show);
+  node.addEventListener("mouseleave", () => $("tip").hidden = true);
+  node.addEventListener("blur", () => $("tip").hidden = true);
+  node.setAttribute("aria-label", text);
+  return node;
+}
+
+function mark(node, s, count) {
+  if (count === 0) { node.disabled = true; return node; }
+  if (s.d !== undefined) node.dataset.d = s.d;
+  if (s.g !== undefined) node.dataset.g = s.g;
+  node.addEventListener("click", () => select(s, node));
+  return node;
+}
+
+const wide = () => matchMedia("(min-width:1180px)").matches && !document.documentElement.classList.contains("embed");
+
+function select(s, from) {
+  sel = JSON.stringify(sel) === JSON.stringify(s) ? null : s;
+  shown = 6;
+  $("tip").hidden = true;
+  const host = from && (from.closest("[data-host]") || from.closest(".reason") || from);
+  const before = from ? from.getBoundingClientRect().top : 0;
+  place(sel ? host : null);
+  reader();
+  if (from && !wide()) scrollBy(0, from.getBoundingClientRect().top - before);
+}
+
+function place(host) {
+  const node = $("reader") || el("div", { id: "reader" });
+  $("side").style.maxHeight = wide() ? `${innerHeight - 28}px` : "";
+  if (wide()) $("side").append(node);
+  else if (host) host.after(node);
+  else $("slot").append(node);
+}
+
+function dimming() {
+  document.querySelectorAll("[data-d]").forEach(n => n.classList.toggle("dim", !!sel && sel.d !== undefined && +n.dataset.d !== sel.d));
+  $("reset").hidden = !(sel || state.type >= 0 || state.group >= 0 || state.since || state.loans || !state.limits);
+}
+
+/* ---------- quotes ---------- */
+function selTitle(s) {
+  if (!s) return "In their words";
+  return [
+    s.d !== undefined ? (s.d ? name("driver", s.d) : "No problem named") : null,
+    s.st !== undefined ? name("stage", s.st) : null,
+    s.w !== undefined ? name("workaround", s.w) : null,
+    s.n !== undefined ? name("need", s.n) : null,
+    s.hasW ? "with a workaround" : null,
+    s.o !== undefined ? name("outcome", s.o) : null,
+    s.c !== undefined ? name("channel", s.c) : null,
+    s.g !== undefined ? name("setting", s.g) : null,
+    s.t !== undefined ? D.types[s.t] : null,
+    s.src !== undefined ? D.sourceLabels[s.src] : null,
+    s.y !== undefined ? (s.y < D.firstYear ? `before ${D.firstYear}` : String(s.y)) : null,
+  ].filter(Boolean).join(" · ");
+}
+
+function quoteNode(q) {
+  const [, before, hit, after, translation, url, date, app] = q;
+  const r = D.rows[q[0]];
+  const block = el("blockquote", {}, before, hit ? el("mark", { text: hit }) : null, after);
+  const meta = [D.sourceLabels[r[SRC]], APPS[app] || app, date.slice(0, 7), r[SET] !== idx("setting", "uns") ? name("setting", r[SET]) : ""].filter(Boolean).join(" · ");
+  return el("figure", { class: "q" }, block,
+    translation ? el("div", { class: "tr", text: translation }) : null,
+    el("div", { class: "meta" }, meta + " · ", url ? el("a", { href: url, target: "_blank", rel: "noopener noreferrer", text: "open" }) : null));
+}
+
+function spread(quotes) {
+  // clearest first, then take turns between source types so one store does not fill the list
+  const lanes = D.types.map((_, t) => quotes.filter(q => D.rows[q[0]][T] === t).sort((a, b) => b[8] - a[8] || b[6].localeCompare(a[6])));
+  const out = [];
+  for (let i = 0; lanes.some(l => i < l.length); i++) lanes.forEach(l => l[i] && out.push(l[i]));
+  return out;
+}
+
+function reader() {
+  const node = $("reader");
+  const rows = D.rows.map((r, i) => i).filter(i => rowPasses(D.rows[i], sel ? { type: sel.t !== undefined, group: sel.g !== undefined } : {}) && (!sel || matches(D.rows[i], sel)));
+  const wanted = new Set(rows);
+  let quotes = D.quotes.filter(q => wanted.has(q[0]));
+  if (!sel) {
+    const seen = new Set();
+    quotes = spread(quotes.filter(q => { const d = D.rows[q[0]][DRV]; return d && !WAIT.has(d) && D.rows[q[0]][POL] === 0; }))
+      .filter(q => { const d = D.rows[q[0]][DRV]; if (seen.has(d)) return false; seen.add(d); return true; });
+  } else quotes = spread(quotes);
+  const total = rows.length;
+  const count = !sel ? "One post for each kind of problem. Click any mark to read more."
+    : !quotes.length && total ? `${fmt(total)} post${total === 1 ? "" : "s"}, not quoted in this trimmed copy. The full dashboard has every quote.`
+    : quotes.length < total ? `${fmt(total)} posts, ${fmt(quotes.length)} quoted here` : `${fmt(total)} post${total === 1 ? "" : "s"}`;
+  node.replaceChildren(
+    el("header", {}, el("h3", { text: selTitle(sel) }), sel ? el("button", { id: "clear", text: "Clear", onclick: () => select(sel) }) : ""),
+    el("div", { class: "count", text: count }),
+    ...quotes.slice(0, shown).map(quoteNode),
+    ...(quotes.length > shown ? [el("button", { id: "moreQuotes", text: "Show more", onclick: () => { shown += 10; reader(); } })] : []));
+  dimming();
+}
+
+/* ---------- journey ---------- */
+const opened = new Set();
+function journey() {
+  const rows = view();
+  const types = D.types.map((label, t) => ({ label, t, total: 0 })).filter(c => state.type < 0 || c.t === state.type);
+  types.forEach(c => c.total = rows.filter(r => r[T] === c.t).length);
+  const count = new Map();
+  rows.forEach(r => { const k = `${r[T]}.${r[STAGE]}.${r[DRV]}`; count.set(k, (count.get(k) || 0) + 1); });
+  const n = (t, st, d) => count.get(`${t}.${st}.${d}`) || 0;
+  const reasons = C.driver.map((_, d) => d).slice(1);
+  let max = 1;
+  types.forEach(c => C.stage.forEach((_, st) => reasons.forEach(d => max = Math.max(max, pct(n(c.t, st, d), c.total)))));
+  const grid = (cls, ...kids) => el("div", { class: "grid3 " + cls, style: `--n:${types.length}` }, ...kids);
+  const out = [grid("", el("span", { class: "corner" }), ...types.map(c => el("div", { class: "colhead" }, c.label, el("span", { text: `${fmt(c.total)} posts` }))))];
+  C.stage.forEach((_, st) => {
+    const at = rows.filter(r => r[STAGE] === st);
+    const bad = at.filter(r => r[POL] === 0).length;
+    out.push(grid("stage",
+      el("div", { class: "title" }, el("span", { class: "n", text: st + 1 }), mark(el("button", {}, el("h3", { text: name("stage", st) })), { st })),
+      ...types.map(c => el("div", { class: "share num", text: pctText(pct(at.filter(r => r[T] === c.t).length, c.total)) })),
+      el("div", { class: "sub", text: `${fmt(at.length)} posts, ${Math.round(pct(bad, at.length))}% of them a bad experience` })));
+    const list = reasons.map(d => ({
+      d, sum: types.reduce((a, c) => a + n(c.t, st, d), 0),
+      top: Math.max(...types.map(c => pct(n(c.t, st, d), c.total))),
+    })).filter(x => x.sum).sort((a, b) => b.top - a.top);
+    const big = list.filter(x => x.top >= 1 && x.sum >= 4);
+    const rest = list.filter(x => !big.includes(x));
+    (opened.has(st) ? list : big).forEach(({ d }) => {
+      const kind = WAIT.has(d) ? "wait" : "stuck";
+      const row = grid("reason", mark(el("button", { class: "label", text: name("driver", d) }), { d, st }),
+        ...types.map(c => {
+          const v = pct(n(c.t, st, d), c.total);
+          const b = el("button", { class: "cell" + (v ? "" : " zero") },
+            el("span", { class: "bar " + kind, style: `width:calc((100% - 34px) * ${v / max})` }),
+            el("span", { class: "v", text: v ? pctText(v) : "" }));
+          tip(b, `${name("driver", d)} · ${c.label}: ${fmt(n(c.t, st, d))} of ${fmt(c.total)} posts`);
+          return mark(b, { d, st, t: c.t }, n(c.t, st, d));
+        }));
+      row.setAttribute("data-host", "");
+      out.push(row);
+    });
+    if (rest.length) out.push(el("button", {
+      class: "more", text: opened.has(st) ? "Hide smaller reasons" : `${rest.length} smaller reason${rest.length > 1 ? "s" : ""}`,
+      onclick: () => { opened.has(st) ? opened.delete(st) : opened.add(st); draw(); },
+    }));
+  });
+  $("journey").replaceChildren(...out);
+}
+
+/* The daily limit is one app's pricing and large enough to flatten every other bar, so say so and offer to set it aside. */
+function limitNote() {
+  const rows = view({ limits: true });
+  const count = rows.filter(r => r[DRV] === idx("driver", "lim")).length;
+  const node = $("limitNote");
+  node.hidden = !count || pct(count, rows.length) < 10;
+  if (node.hidden) return;
+  const [app, fromApp, ofApps] = D.meta.limitApp;
+  const source = app && pct(fromApp, ofApps) >= 75 ? ` Nearly all the app reviews among them are about ${app}.` : "";
+  node.replaceChildren(
+    state.limits ? `${fmt(count)} of ${fmt(rows.length)} posts here are about a daily entry limit or paywall.${source} `
+      : `${fmt(count)} posts about a daily entry limit or paywall are set aside. `,
+    el("button", { text: state.limits ? "Set them aside to compare the rest" : "Put them back", onclick: () => setLimits(!state.limits) }));
+}
+function setLimits(on) { state.limits = on; $("fLimits").checked = on; sel = null; draw(); }
+
+/* ---------- do / ask ---------- */
+function byReason(rows, min) {
+  return C.driver.map((_, d) => ({ d, rows: rows.filter(r => r[DRV] === d) }))
+    .filter(x => x.d && x.rows.length >= min).sort((a, b) => b.rows.length - a.rows.length);
+}
+
+function pairs() {
+  const list = byReason(view(), 10);
+  const share = x => pct(x.rows.filter(r => r[WRK]).length, x.rows.length);
+  const max = Math.max(1, ...list.map(share));
+  const items = (x, col, field, key, rank) => {
+    const counts = new Map();
+    x.rows.forEach(r => r[col] && counts.set(r[col], (counts.get(r[col]) || 0) + 1));
+    return el("div", { class: "items" }, ...[...counts].sort((a, b) => b[1] - a[1]).filter(([c]) => C[field][c] !== "oth").slice(0, 3)
+      .map(([c, k]) => mark(el("button", {}, ...rank(name(field, c), k)), { d: x.d, [key]: c })));
+  };
+  const doing = x => {
+    const n = x.rows.filter(r => r[WRK]).length;
+    const bar = el("button", { class: "line" }, el("span", { class: "bar", style: `width:calc((100% - 40px) * ${share(x) / max})` }), el("span", { class: "v", text: pctText(share(x)) }));
+    tip(bar, `${n} of ${x.rows.length} posts describe a workaround`);
+    mark(bar, { d: x.d, hasW: true }, n);
+    return el("div", { class: "side left" }, bar, items(x, WRK, "workaround", "w", (label, k) => [`${label} ${k}`]));
+  };
+  const wants = x => el("div", { class: "side right" }, items(x, NEED, "need", "n", (label, k) => [el("b", { class: "num", text: fmt(k) }), ` ${label}`]));
+  $("pairs").replaceChildren(
+    el("div", { class: "pair head" }, el("div", { class: "left", text: "Doing something about it" }), el("div", { class: "who", text: "Reason" }), el("div", { text: "What they want" })),
+    ...list.map(x => {
+      const who = mark(el("button", { class: "who" }, el("i", { class: WAIT.has(x.d) ? "swatch-wait" : "swatch-stuck" }), name("driver", x.d), el("span", { text: `${fmt(x.rows.length)} posts` })), { d: x.d });
+      return el("div", { class: "pair" }, doing(x), who, wants(x));
+    }),
+    list.length ? "" : el("p", { class: "dek", text: "Fewer than 10 posts per reason under these filters." }));
+}
+
+/* ---------- groups ---------- */
+function heat() {
+  const rows = view({ group: true });
+  const unstated = idx("setting", "uns");
+  const groups = C.setting.map((_, g) => ({ g, rows: rows.filter(r => r[SET] === g) })).filter(x => x.g !== unstated);
+  const stated = groups.reduce((a, x) => a + x.rows.length, 0);
+  $("groupDek").textContent = `Share of each group's posts that name the reason. Faded columns have fewer than 30 posts. ${fmt(rows.length - stated)} of ${fmt(rows.length)} posts do not say who the group was and are left out.`
+    + (state.type < 0 ? " Trips come mostly from app reviews, dining out and dates from comments, so pick a source above before comparing columns." : "");
+  const list = byReason(rows, 10);
+  const cells = list.map(x => groups.map(c => c.rows.filter(r => r[DRV] === x.d).length));
+  const max = Math.max(1, ...cells.flatMap(row => row.map((k, i) => groups[i].rows.length >= 30 ? pct(k, groups[i].rows.length) : 0)));
+  const out = [el("div"), ...groups.map(c => el("div", { class: "h" }, name("setting", c.g), el("span", { class: "num", text: fmt(c.rows.length) })))];
+  list.forEach((x, j) => {
+    out.push(mark(el("button", { class: "r", text: name("driver", x.d) }), { d: x.d }));
+    groups.forEach((c, i) => {
+      const k = cells[j][i], v = pct(k, c.rows.length), depth = Math.min(1, v / max);
+      const hue = WAIT.has(x.d) ? "var(--wait)" : "var(--stuck)";
+      const b = el("button", {
+        class: "c" + (c.rows.length < 30 ? " thin" : "") + (depth > .5 ? " hot" : ""),
+        style: `background:color-mix(in srgb, ${hue} ${Math.round(depth * 100)}%, color-mix(in srgb, var(--faint) 10%, transparent))`,
+        text: v >= 1 ? Math.round(v) : "",
+      });
+      tip(b, `${name("driver", x.d)} · ${name("setting", c.g)}: ${k} of ${c.rows.length} posts (${pctText(v)})`);
+      out.push(mark(b, { d: x.d, g: c.g }, k));
+    });
+  });
+  $("heat").replaceChildren(...out);
+}
+
+/* ---------- ends and channels ---------- */
+function tallies(id, title, field, col, key) {
+  const rows = view();
+  const list = C[field].map((_, i) => ({ i, rows: rows.filter(r => r[col] === i) })).slice(1).filter(x => x.rows.length);
+  const max = Math.max(1, ...list.map(x => x.rows.length));
+  const stated = list.reduce((a, x) => a + x.rows.length, 0);
+  if (field === "channel") list.sort((a, b) => b.rows.length - a.rows.length);
+  $(id).replaceChildren(el("h3", { text: `${title} (${fmt(stated)} posts)` }), ...list.map(x => {
+    const bad = x.rows.filter(r => r[POL] === 0).length;
+    const b = el("button", { class: "tally" }, el("span", { text: name(field, x.i) }),
+      el("span", {}, el("span", { class: "bar", style: `width:${pct(x.rows.length, max)}%` }, el("i", { style: `width:${pct(bad, x.rows.length)}%` }))),
+      el("span", { class: "v", text: fmt(x.rows.length) }));
+    tip(b, `${name(field, x.i)}: ${x.rows.length} posts, ${bad} of them a bad experience`);
+    return mark(b, { [key]: x.i });
+  }));
+}
+
+/* ---------- time ---------- */
+function time() {
+  const only = state.type < 0;  // sources changed over the years, so compare within app reviews
+  const rows = view().filter(r => r[YEAR] && (!only || r[T] === 0));
+  $("timeDek").textContent = "Share of each year's posts that name the reason. All charts use one scale, and years with fewer than 30 posts are left blank."
+    + (only ? " App reviews only, because the mix of sources changes from year to year. Pick a source above to see another." : "");
+  const start = Math.max(D.firstYear, state.since || D.firstYear);
+  const last = +D.meta.to.slice(0, 4);
+  const years = [];
+  for (let y = start; y <= last; y++) years.push(y);
+  const totals = years.map(y => rows.filter(r => r[YEAR] === y).length);
+  const list = byReason(rows.filter(r => r[YEAR] >= start), 25);
+  const series = list.map(x => years.map((y, i) => pct(x.rows.filter(r => r[YEAR] === y).length, totals[i])));
+  const max = Math.max(1, ...series.flatMap(s => s.filter((_, i) => totals[i] >= 30)));
+  $("time").replaceChildren(...list.map((x, j) => {
+    const solid = series[j].map((v, i) => totals[i] >= 30 ? v : -1);
+    const peak = solid.indexOf(Math.max(...solid));
+    return el("div", { class: "mult" },
+      el("h3", { text: name("driver", x.d) }),
+      el("div", { class: "peak num", text: solid[peak] >= 0 ? `highest ${pctText(solid[peak])} in ${years[peak]}` : "too few posts per year" }),
+      el("div", { class: "plot" }, ...years.map((y, i) => {
+        const v = series[j][i];
+        const b = el("button", {}, el("span", { style: `height:${totals[i] >= 30 ? Math.min(100, 100 * v / max) : 0}%;background:var(${WAIT.has(x.d) ? "--wait" : "--stuck"})` }));
+        tip(b, `${y}: ${x.rows.filter(r => r[YEAR] === y).length} of ${totals[i]} posts (${pctText(v)})`);
+        return mark(b, only ? { d: x.d, y, t: 0 } : { d: x.d, y }, x.rows.filter(r => r[YEAR] === y).length);
+      })),
+      el("div", { class: "axis num" }, el("span", { text: years[0] }), el("span", { text: years[years.length - 1] })));
+  }));
+}
+
+/* ---------- collected ---------- */
+function sources() {
+  const part = D.meta.read < D.meta.collected;  // the "read" layer only shows when some posts are unread
+  $("sourceDek").textContent = (part ? `${fmt(D.meta.read)} of ${fmt(D.meta.collected)} collected posts were read.` : `All ${fmt(D.meta.collected)} collected posts were read.`)
+    + (D.meta.listings ? ` A further ${fmt(D.meta.listings)} product listings were collected; they are not posts and are not counted here.` : "");
+  $("keyRead").hidden = !part;
+  const max = Math.max(...D.sources.map(s => s.collected));
+  const years = [];
+  for (let y = D.firstYear - 1; y <= +D.meta.to.slice(0, 4); y++) years.push(y);
+  $("sources").replaceChildren(
+    el("div", { class: "src head" }, el("span", { text: "Source" }), el("span", { text: "Posts collected" }), el("span", { class: "of", text: part ? "Relevant / read" : "Relevant / all" }), el("span", { class: "yh", text: `By year, ${D.firstYear} on` })),
+    ...D.sources.map(s => {
+      const top = Math.max(1, ...Object.values(s.years).map(v => v[0]));
+      const row = el("div", { class: "src" + (state.type >= 0 && s.type !== state.type ? " dim" : "") },
+        mark(el("button", { class: "name", text: s.label }), { src: s.index }),
+        tip(el("div", { class: "track" }, el("span", { class: "all", style: `width:${pct(s.collected, max)}%` }), ...(part ? [el("span", { class: "read", style: `width:${pct(s.read, max)}%` })] : []), el("span", { class: "rel", style: `width:${pct(s.kept, max)}%` })),
+          `${s.label}: ${fmt(s.collected)} collected, ${part ? `${fmt(s.read)} read, ` : ""}${fmt(s.kept)} relevant`),
+        el("span", { class: "of num" }, el("b", { text: fmt(s.kept) }), ` of ${fmt(s.read)}`),
+        el("div", { class: "years" }, ...years.map(y => {
+          const [all, rel, read] = s.years[y] || [0, 0, 0];
+          return tip(el("i", { style: `height:${pct(all, top)}%` }, ...(part ? [el("u", { style: `height:${pct(read, all)}%` })] : []), el("b", { style: `height:${pct(rel, all)}%` })), `${s.label} ${y < D.firstYear ? "before " + D.firstYear : y}: ${rel} relevant of ${part ? `${read} read, ${all} collected` : all}`);
+        })));
+      return row;
+    }));
+}
+
+/* ---------- controls ---------- */
+function draw() {
+  const node = $("reader");
+  if (node) node.remove();
+  limitNote(); journey(); pairs(); heat(); time(); sources();
+  tallies("ends", "How it ended", "outcome", OUT, "o");
+  tallies("channels", "How money was to move", "channel", CHN, "c");
+  $("side").style.maxHeight = wide() ? `${innerHeight - 28}px` : "";
+  if (wide()) $("side").append(node || el("div", { id: "reader" }));
+  else $("slot").append(node || el("div", { id: "reader" }));
+  [...$("types").children].forEach((b, i) => b.setAttribute("aria-pressed", String(i - 1 === state.type)));
+  reader();
+}
+
+function init() {
+  const m = D.meta;
+  const loans = D.rows.filter(r => r[LOAN]).length;
+  $("lede").replaceChildren(el("b", { text: `${fmt(m.relevant)} posts` }), ` about splitting and settling money, found in ${m.read < m.collected ? `${fmt(m.read)} read out of ${fmt(m.collected)}` : fmt(m.collected)} collected from app stores, YouTube, forums and GitHub, ${m.from} to ${m.to.slice(0, 4)}. ${fmt(loans)} of them are about cash loans and are left out unless ticked. Counts are posts, not people.`);
+  $("types").replaceChildren(...["All sources", ...D.types].map((label, i) => el("button", { text: label, onclick: () => { state.type = i - 1; sel = null; draw(); } })));
+  $("fGroup").replaceChildren(el("option", { value: -1, text: "All" }), ...C.setting.map((_, g) => el("option", { value: g, text: name("setting", g) })));
+  const last = +m.to.slice(0, 4);
+  $("fSince").replaceChildren(el("option", { value: 0, text: "Any year" }), ...Array.from({ length: last - D.firstYear }, (_, i) => el("option", { value: last - i, text: String(last - i) })));
+  $("fGroup").addEventListener("change", e => { state.group = +e.target.value; sel = null; draw(); });
+  $("fSince").addEventListener("change", e => { state.since = +e.target.value; sel = null; draw(); });
+  $("fLoans").addEventListener("change", e => { state.loans = e.target.checked; sel = null; draw(); });
+  $("fLimits").addEventListener("change", e => setLimits(e.target.checked));
+  $("reset").addEventListener("click", () => {
+    Object.assign(state, { type: -1, group: -1, since: 0, loans: false, limits: true }); sel = null;
+    $("fGroup").value = -1; $("fSince").value = 0; $("fLoans").checked = false; $("fLimits").checked = true; draw();
+  });
+  matchMedia("(min-width:1180px)").addEventListener("change", draw);
+  if (document.documentElement.classList.contains("embed")) {
+    // follow the host's theme so the data colours match it
+    const rgb = getComputedStyle(document.body).color.match(/[\d.]+/g);
+    if (rgb) document.documentElement.dataset.theme = (+rgb[0] + +rgb[1] + +rgb[2]) / 3 > (getComputedStyle(document.body).color.startsWith("color(") ? .55 : 140) ? "dark" : "light";
+  }
+  draw();
+  if (["127.0.0.1", "localhost"].includes(location.hostname)) {
+    $("pages").hidden = false;  // Records, Sources and Ask are served, not part of this file
+  }
+}
+
+if (D) init();
+</script>
+</body>
+</html>

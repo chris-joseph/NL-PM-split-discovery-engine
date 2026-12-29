@@ -1,0 +1,152 @@
+version: cb-3
+# Built by open-reading pilot batches from app reviews, YouTube and Stack Exchange.
+gate_rule: >
+  Keep a record only if it describes, asks about, or requests something about people who know each other
+  sharing, splitting, fronting or recovering money. Reject: pure price/ads/login complaints and pure praise with
+  no behaviour or need in them; investment/P2P lending platforms; employer, landlord, bank, merchant or trade
+  disputes; payment-app support tickets; fiction recaps with no own view; developers' own build specs, task
+  tickets and product promotion that report no person's experience; off-topic.
+  A paywall or price complaint is kept only when a limit stops or delays recording, checking or settling.
+
+rules:
+  - outcome=set only when the record says money was actually paid or balances cleared; praise is not settlement.
+  - outcome=dsp only when people actually disagreed or argued; a confusing screen is not a dispute.
+  - driver names the problem or reason the record gives; praise and neutral descriptions get "-".
+  - bat, net and sml are chosen ways of waiting, not problems.
+  - evidence is a short phrase copied from the record; the dashboard shows the sentence around it.
+
+fields:
+  setting:
+    label: Group setting
+    codes:
+      trp: Trips and travel
+      flt: Flatmates / shared home
+      cpl: Couples
+      frd: Friends (loans, outings, general)
+      fam: Family
+      col: Colleagues
+      din: Dining out / restaurant bill
+      dat: Dates
+      evt: Events, parties, gifts, tickets
+      uns: Group not stated
+  stage:
+    label: Stage of the loop
+    codes:
+      spl: Agreeing how to split
+      log: Recording the expense
+      chk: Checking who owes what
+      pay: Paying back
+      rec: Marking / confirming settlement
+      col: Chasing unpaid money
+      aft: Aftermath (relationship, write-off, lending rule)
+  kind:
+    label: Kind of statement
+    codes:
+      exp: First-hand experience
+      req: Feature request
+      bug: Problem report
+      ask: Question / asking advice
+      opn: Opinion or advice
+      prs: Praise with a behaviour described
+  driver:
+    label: Problem or reason mentioned
+    codes:
+      "-": Not stated
+      bat: Deliberately batched (end of trip / month)
+      net: Left to even out over time
+      awk: Chasing money is awkward or falls on one person
+      ref: Ignores, refuses or stalls
+      brk: Cannot afford it
+      fgt: Forgotten / lost track
+      amt: Share disputed or felt unfair
+      mth: Balances distrusted or confusing
+      itm: Cannot settle one item or part
+      pfr: Paying or recording it is clumsy
+      sml: Amount too small to chase
+      lim: App limit or paywall
+      fit: Cannot record it the way it happened (split, payer, currency, edits)
+      eff: Recording or keeping up is too much work
+      rel: App errors, sync failures or lost data
+      join: Others are not on the app or cannot join
+      nag: Unwanted reminders or prompts
+      mny: Too many separate payments, debts not netted
+  channel:
+    label: How money moves
+    codes:
+      "-": Not stated
+      csh: Cash
+      upi: UPI / Indian wallet
+      bnk: Bank transfer / cheque / card
+      p2p: PayPal, Venmo, e-transfer and similar
+      app: Inside the splitting app
+      rot: Taking turns paying
+      ntd: Netted against other debts
+  role:
+    label: Speaker's role
+    codes:
+      "-": Not stated
+      owd: Is owed / paid first
+      ows: Owes
+      org: Keeps track for the group
+      adv: Advising or observing
+  workaround:
+    label: What people do about it
+    codes:
+      "-": Not stated
+      man: Spreadsheet, notes or manual maths
+      trn: Take turns
+      pot: Pooled money up front
+      wof: Forgive / write off
+      ask: Ask or confront directly
+      tac: Social pressure or tactics
+      leg: Written agreement or legal route
+      hak: Trick the app (fake or deleted entries)
+      swi: Switch app or tool
+      sep: Separate bills / pay own share at once
+      rte: Re-route debts so fewer people pay
+      dec: Refuse to lend or cover
+  need:
+    label: What they want
+    codes:
+      "-": Not stated
+      prt: Settle part or single items
+      rem: Reminders to people who owe
+      pin: Pay from inside the app
+      bdn: Clear breakdown of why I owe
+      acc: Correct maths
+      ntg: Net across people or groups
+      cnf: Both sides see it was settled
+      und: Undo, edit and history
+      fre: Free / no entry limits
+      cap: Faster, easier entry
+      spr: Flexible split rules
+      cur: Currency handling
+      arc: Archive or write off old balances
+      shr: Share or export a summary
+      sgn: Join without sign-up
+      own: See own spending
+      oth: Other
+  outcome:
+    label: Outcome described
+    codes:
+      "-": Not stated
+      set: Settled without trouble
+      dly: Settled late or still pending
+      unp: Never paid
+      wof: Written off
+      dsp: Dispute
+      hrm: Relationship harmed
+  polarity:
+    label: Tone of the experience
+    codes:
+      f: Friction
+      s: Smooth
+      n: Neutral
+  money:
+    label: Kind of money
+    codes:
+      shared: Cost shared between people
+      fronted: One person paid for another and expects it back
+      loan: Money lent as a loan
+      other: Other money between people (property, favours, pooled income)
+      unclear: Cannot tell

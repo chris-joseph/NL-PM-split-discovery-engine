@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Records · Group Expense Split Discovery Engine</title>
+<style>
+/*__FONTS__*/
+/*__BASE_CSS__*/
+.filters input[type=search]{background:transparent;border:0;border-bottom:1px solid var(--faint);padding:2px 0;min-width:200px}
+.head{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:baseline;justify-content:space-between;margin:14px 0 4px;font-size:14px;color:var(--soft)}
+.head a{font-weight:600;text-underline-offset:3px}
+.chip{display:inline-flex;gap:8px;align-items:center;background:var(--wash);border-radius:3px;padding:3px 8px;font-size:13px;font-weight:600}
+.chip[hidden]{display:none}
+
+.rec{display:grid;grid-template-columns:210px minmax(0,1fr);gap:4px 22px;padding:14px 0;border-bottom:1px solid var(--line)}
+.rec .meta{font-size:13px;color:var(--faint);line-height:1.35}
+.rec .meta b{display:block;color:var(--ink)}
+.rec .meta button{display:block;color:var(--soft);text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
+.rec .status{font-weight:700;color:var(--soft)}
+.rec .status.pass{color:var(--wait)}
+.rec .text{margin:0;font-family:var(--voice);font-size:16px;line-height:1.5;white-space:pre-line;overflow-wrap:anywhere}
+.rec .translation{margin:6px 0 0;font-size:14px;color:var(--soft)}
+.rec mark{background:var(--mark);color:inherit}
+.rec .codes{display:flex;flex-wrap:wrap;gap:4px 6px;margin-top:8px;font-size:12px}
+.rec .codes span{border:1px solid var(--line);border-radius:3px;padding:1px 7px;color:var(--soft)}
+.link{font-size:13px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.pager{display:flex;gap:18px;align-items:center;justify-content:center;padding:20px 0;font-size:14px}
+.pager button{font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.pager button:disabled{text-decoration:none;color:var(--faint)}
+
+.source{padding:18px 0;border-bottom:1px solid var(--line)}
+.source h2{margin:0;font-size:21px}
+.source p{margin:2px 0 8px;font-size:14px;color:var(--soft)}
+.place{display:grid;grid-template-columns:minmax(0,1fr) 110px 110px 48px;gap:12px;padding:4px 0;border-top:1px solid var(--line);font-size:14px;align-items:baseline}
+.place.th{color:var(--faint);font-size:12px}
+.place span.n{text-align:right;font-variant-numeric:tabular-nums}
+.place button{font-weight:550;overflow-wrap:anywhere}
+.place button:hover{text-decoration:underline;text-underline-offset:3px}
+.place a{font-size:12px;color:var(--soft)}
+.more{font-size:13px;font-weight:600;text-decoration:underline;text-underline-offset:3px;padding:6px 0}
+.turn{padding:18px 0 4px}
+.turn .asked{margin:0 0 0 auto;width:fit-content;max-width:80%;background:var(--wash);border-radius:12px 12px 2px 12px;padding:9px 14px;font-weight:600;overflow-wrap:anywhere}
+.turn .answer{font-family:var(--voice);font-size:17px;white-space:pre-wrap;max-width:70ch;overflow-wrap:anywhere}
+#askForm{position:sticky;bottom:0;display:flex;gap:8px;padding:14px 0;background:var(--ground);border-top:2px solid var(--ink)}
+#askQ{flex:1;min-width:0;background:transparent;border:0;border-bottom:2px solid var(--faint);padding:6px 0;font-size:16px}
+#askForm button{background:var(--ink);color:var(--ground);font-weight:700;padding:8px 18px;border-radius:4px}
+#askForm button:disabled{opacity:.5}
+@media (max-width:640px){
+  .rec{grid-template-columns:minmax(0,1fr)}
+  .place{grid-template-columns:minmax(0,1fr) 64px 64px 36px;gap:8px}
+}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="masthead">
+    <a class="brand" href="/">Group Expense Split Discovery Engine</a>
+    <nav aria-label="Pages"><a href="/">Findings</a><a href="/records">Records</a><a href="/sources">Sources</a><a href="/ask">Ask</a></nav>
+  </div>
+  <header>
+    <h1 id="title"></h1>
+    <p id="lede"></p>
+  </header>
+
+  <main id="recordsView" hidden>
+    <nav class="filters" aria-label="Filters">
+      <div class="seg" id="status"></div>
+      <label>Source <select id="source"></select></label>
+      <label>Group <select id="setting"></select></label>
+      <label>Step <select id="stage"></select></label>
+      <label>Reason <select id="reason"></select></label>
+      <label>Year <select id="year"></select></label>
+      <input type="search" id="q" placeholder="Search the text" aria-label="Search the text">
+      <button id="clear">Reset</button>
+    </nav>
+    <div class="head">
+      <span><span id="count" aria-live="polite"></span> <button class="chip" id="placeChip" hidden></button></span>
+      <a id="download" href="/api/records.csv">Download these as CSV</a>
+    </div>
+    <div id="list"></div>
+    <div class="pager">
+      <button id="prev">Previous</button><span id="pageNo" class="num"></span><button id="next">Next</button>
+    </div>
+  </main>
+
+  <main id="sourcesView" hidden>
+    <nav class="filters" aria-label="Find a source">
+      <input type="search" id="placeQ" placeholder="Find an app, video, thread or repository" aria-label="Find a source">
+    </nav>
+    <div id="sourceList"></div>
+  </main>
+
+  <main id="askView" hidden>
+    <div id="thread" aria-live="polite"></div>
+    <form id="askForm">
+      <input id="askQ" maxlength="300" autocomplete="off" placeholder="Why do trip balances stay open?" aria-label="Question">
+      <button type="submit">Ask</button>
+    </form>
+  </main>
+</div>
+
+<script>
+/*__NAMES__*/
+const STATUS = { pass: "Relevant", reject: "Not relevant", unsure: "Unsure", not_read: "Not read" };
+const PARAMS = ["status", "source", "place", "setting", "stage", "reason", "year", "q", "page"];
+const $ = id => document.getElementById(id);
+const fmt = n => n.toLocaleString("en-US");
+
+function el(tag, props = {}, ...kids) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) {
+    if (v === null || v === undefined || v === false) continue;
+    if (k === "text") node.textContent = v;
+    else if (k === "class") node.className = v;
+    else if (k.startsWith("on")) node.addEventListener(k.slice(2), v);
+    else node.setAttribute(k, v === true ? "" : v);
+  }
+  node.append(...kids.filter(k => k !== null && k !== undefined && k !== false));
+  return node;
+}
+
+async function get(path) {
+  const res = await fetch(path);
+  if (!res.ok) throw new Error(res.status);
+  return res.json();
+}
+
+/* ---------- records ---------- */
+let state = {};
+let request = 0;
+
+function options(id, pairs, any) {
+  $(id).replaceChildren(el("option", { value: "", text: any }), ...pairs.map(([value, text]) => el("option", { value, text })));
+  $(id).value = state[id] || "";
+}
+
+function set(changes) {
+  state = { ...state, page: "", ...changes };
+  load();
+}
+
+/* Where the coded words sit in the text. */
+function find(text, evidence) {
+  const words = (evidence || "").split("...")[0].trim().split(/\s+/).filter(Boolean);
+  const pattern = words.map(w => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/['’‘]/g, "['’‘]")).join("\\s+");
+  return pattern ? text.match(new RegExp(pattern, "i")) : null;
+}
+
+function marked(text, evidence) {
+  const hit = find(text, evidence);
+  if (!hit) return [text];
+  return [text.slice(0, hit.index), el("mark", { text: hit[0] }), text.slice(hit.index + hit[0].length)];
+}
+
+/* Long records open as a passage around the coded words. */
+function passage(r) {
+  const hit = find(r.text, r.evidence);
+  const start = hit && hit.index > 300 ? hit.index - 200 : 0;
+  return (start ? "… " : "") + r.text.slice(start, start + 500) + " …";
+}
+
+function body(r) {
+  const node = el("p", { class: "text" });
+  const long = r.text.length > 600;
+  const fill = open => node.replaceChildren(...marked(long && !open ? passage(r) : r.text, r.evidence));
+  fill(false);
+  const toggle = long && el("button", { class: "link", text: "Show all", onclick: e => {
+    const open = e.target.textContent === "Show all";
+    fill(open);
+    e.target.textContent = open ? "Show less" : "Show all";
+  } });
+  return [node, toggle];
+}
+
+function record(r) {
+  const code = (field, value, prefix) => value && value !== "-" && value !== "uns" && NAMES[field][value]
+    ? el("span", { text: prefix + NAMES[field][value] }) : null;
+  const codes = [code("setting", r.setting, ""), code("stage", r.stage, "Step: "), code("driver", r.reason, "Reason: "),
+    code("workaround", r.workaround, "Does: "), code("need", r.need, "Wants: "), code("outcome", r.outcome, ""),
+    r.money === "loan" ? el("span", { text: "Cash loan" }) : null].filter(Boolean);
+  return el("article", { class: "rec" },
+    el("div", { class: "meta" },
+      el("b", { text: r.source }),
+      r.place ? el("button", { text: r.place, onclick: () => view === "records" ? set({ place: r.place }) : location.href = "/records?" + new URLSearchParams({ place: r.place }) }) : null,
+      r.date ? el("div", { text: r.date }) : null,
+      el("div", { class: "status " + r.status, text: STATUS[r.status] }),
+      r.url ? el("a", { href: r.url, target: "_blank", rel: "noopener noreferrer", text: "open original" }) : null),
+    el("div", {}, ...body(r),
+      r.translation ? el("p", { class: "translation", text: "In English: " + r.translation }) : null,
+      codes.length ? el("div", { class: "codes" }, ...codes) : null));
+}
+
+async function load() {
+  const query = new URLSearchParams(PARAMS.filter(k => state[k]).map(k => [k, state[k]]));
+  history.replaceState(null, "", "/records" + (query.size ? "?" + query : ""));
+  $("download").href = "/api/records.csv" + (query.size ? "?" + query : "");
+  const mine = ++request;
+  let data;
+  try { data = await get("/api/records?" + query); }
+  catch (e) { $("count").textContent = "The server did not answer."; return; }
+  if (mine !== request) return;  // a later filter change has replaced this one
+
+  const all = Object.values(data.counts).reduce((a, b) => a + b, 0);
+  $("status").replaceChildren(...[["", "All", all], ...Object.entries(STATUS).filter(([k]) => k !== "not_read" || data.counts[k]).map(([k, v]) => [k, v, data.counts[k]])]
+    .map(([key, label, n]) => el("button", { text: `${label} ${fmt(n)}`, "aria-pressed": String((state.status || "") === key), onclick: () => set({ status: key }) })));
+  options("source", data.sources, "All");
+  options("year", data.years.map(y => [y, y]), "Any");
+  $("placeChip").hidden = !state.place;
+  $("placeChip").textContent = state.place ? `${state.place}  ×` : "";
+  $("count").textContent = `${fmt(data.total)} record${data.total === 1 ? "" : "s"}, newest first`;
+  $("list").replaceChildren(...data.rows.map(record));
+  if (!data.rows.length) $("list").append(el("p", { class: "dek", text: "No records match these filters." }));
+  $("pageNo").textContent = `Page ${fmt(data.page)} of ${fmt(data.pages)}`;
+  $("prev").disabled = data.page <= 1;
+  $("next").disabled = data.page >= data.pages;
+  state.page = data.page > 1 ? String(data.page) : "";
+}
+
+function startRecords() {
+  $("title").textContent = "Records";
+  $("lede").textContent = "Everything that was collected. Highlighted words are what a record was coded on. The codes have not been checked by a person.";
+  state = Object.fromEntries(new URLSearchParams(location.search));
+  options("setting", Object.entries(NAMES.setting), "All");
+  options("stage", Object.entries(NAMES.stage), "All");
+  options("reason", Object.entries(NAMES.driver), "All");
+  ["source", "setting", "stage", "reason", "year"].forEach(id => $(id).addEventListener("change", e => set({ [id]: e.target.value, ...(id === "source" ? { place: "" } : {}) })));
+  let wait;
+  $("q").value = state.q || "";
+  $("q").addEventListener("input", e => { clearTimeout(wait); wait = setTimeout(() => set({ q: e.target.value.trim() }), 250); });
+  $("clear").addEventListener("click", () => { state = {}; $("q").value = ""; ["setting", "stage", "reason"].forEach(id => $(id).value = ""); load(); });
+  $("placeChip").addEventListener("click", () => set({ place: "" }));
+  $("prev").addEventListener("click", () => { set({ page: String((+state.page || 1) - 1) }); scrollTo(0, 0); });
+  $("next").addEventListener("click", () => { set({ page: String((+state.page || 1) + 1) }); scrollTo(0, 0); });
+  $("recordsView").hidden = false;
+  load();
+}
+
+/* ---------- sources ---------- */
+const opened = new Set();
+
+function drawSources(sources) {
+  const q = $("placeQ").value.trim().toLowerCase();
+  const go = params => { location.href = "/records?" + new URLSearchParams(params); };
+  $("sourceList").replaceChildren(...sources.map(s => {
+    const found = s.places.filter(p => p.name.toLowerCase().includes(q));
+    if (q && !found.length) return null;
+    const shown = opened.has(s.key) ? found : found.slice(0, 8);
+    return el("section", { class: "source" },
+      el("h2", {}, el("button", { text: s.label, onclick: () => go({ source: s.key }) })),
+      el("p", { text: `${fmt(s.collected)} collected, ${s.read < s.collected ? `${fmt(s.read)} read, ` : ""}${fmt(s.relevant)} relevant`
+        + (s.from ? ` · ${s.from.slice(0, 4)} to ${s.to.slice(0, 4)}` : "") }),
+      el("div", { class: "place th" }, el("span", { text: s.places.length === 1 ? "1 place" : `${fmt(s.places.length)} places` }),
+        el("span", { class: "n", text: "Collected" }), el("span", { class: "n", text: "Relevant" }), el("span")),
+      ...shown.map(p => el("div", { class: "place" },
+        el("button", { text: p.name || "(no title)", onclick: () => go(p.name ? { source: s.key, place: p.name } : { source: s.key }) }),
+        el("span", { class: "n", text: fmt(p.collected) }), el("span", { class: "n", text: fmt(p.relevant) }),
+        p.url ? el("a", { href: p.url, target: "_blank", rel: "noopener noreferrer", text: "open" }) : el("span"))),
+      found.length > 8 ? el("button", { class: "more", text: opened.has(s.key) ? "Show fewer" : `Show all ${fmt(found.length)}`,
+        onclick: () => { opened.has(s.key) ? opened.delete(s.key) : opened.add(s.key); drawSources(sources); } }) : null);
+  }).filter(Boolean));
+  if (!$("sourceList").children.length) $("sourceList").append(el("p", { class: "dek", text: "Nothing has that name." }));
+}
+
+async function startSources() {
+  document.title = "Sources · Group Expense Split Discovery Engine";
+  $("title").textContent = "Sources";
+  $("lede").textContent = "Where the records came from. Choose a name to read its records, or open the original.";
+  $("sourcesView").hidden = false;
+  try {
+    const { sources } = await get("/api/sources");
+    $("placeQ").addEventListener("input", () => drawSources(sources));
+    drawSources(sources);
+  } catch (e) { $("sourceList").textContent = "The server did not answer."; }
+}
+
+/* ---------- ask ---------- */
+/* The model writes light Markdown: show its bold and bullets, everything else as text. */
+function formatted(text) {
+  return text.replace(/^(\s*)[*-]\s+/gm, "$1• ").split(/\*\*(.+?)\*\*/).map((part, i) => i % 2 ? el("strong", { text: part }) : part);
+}
+
+/* A question and its answer. Cited record ids become [1], [2] and the records follow. */
+async function ask(question) {
+  const answer = el("p", { class: "answer", text: "Searching…" });
+  const turn = el("section", { class: "turn" }, el("p", { class: "asked", text: question }), answer);
+  $("thread").append(turn);
+  turn.scrollIntoView({ block: "start" });
+  try {
+    const res = await fetch("/api/ask", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ question }) });
+    const data = await res.json();
+    let text = data.answer || data.error;
+    const cited = (data.records || []).filter(r => text.includes(r.id));
+    cited.forEach((r, i) => { text = text.split(r.id).join(String(i + 1)); });
+    answer.replaceChildren(...formatted(text));
+    turn.append(...cited.map((r, i) => {
+      const node = record(r);
+      node.querySelector(".meta").prepend(el("div", { text: `[${i + 1}]` }));
+      return node;
+    }));
+  } catch (e) { answer.textContent = "The server did not answer."; }
+}
+
+function startAsk() {
+  document.title = "Ask · Group Expense Split Discovery Engine";
+  $("title").textContent = "Ask the posts";
+  $("lede").textContent = "A model answers from the relevant records and cites them. Each question is answered on its own. Stack Exchange is left out, and the answers have not been checked by a person.";
+  $("askForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    const question = $("askQ").value.trim();
+    const button = e.target.querySelector("button");
+    if (!question || button.disabled) return;
+    button.disabled = true;
+    $("askQ").value = "";
+    await ask(question);
+    button.disabled = false;
+  });
+  $("askView").hidden = false;
+}
+
+const view = { "/sources": "sources", "/ask": "ask" }[location.pathname] || "records";
+document.querySelector(`.masthead nav a[href="/${view}"]`).setAttribute("aria-current", "page");
+({ records: startRecords, sources: startSources, ask: startAsk })[view]();
+</script>
+</body>
+</html>

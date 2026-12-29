@@ -1,0 +1,36 @@
+# Secrets & environment
+.env
+.env.*
+!.env.example
+maybenv
+*.key
+*.pem
+*secret*
+*credentials*.json
+
+# Python caches & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.venv/
+venv/
+
+# Mutable raw fetches & binary DB artifacts
+data/raw/
+data/processed/*.sqlite
+data/processed/*.sqlite-journal
+data/processed/*.sqlite-wal
+data/processed/*.npy
+
+# OS & local editor noise
+.obsidian/
+.DS_Store
+Thumbs.db
+
+# Collected data, exports and backups never go into git
+data/
+backups/
+
+# Third-party Claude Code skills installed for this project
+.claude/skills/

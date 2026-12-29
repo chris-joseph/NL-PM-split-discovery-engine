@@ -1,0 +1,58 @@
+# Query matrix: group setting x settlement wording (English + Hinglish).
+# Each collector reads only the block it needs. Edit here, then re-run `engine.py collect`.
+
+hackernews:
+  flatmates: ["roommate owes rent bills", "splitting bills with roommates", "flatmate utilities split"]
+  trips: ["group trip expenses split friends", "vacation costs split owe"]
+  friends_loans: ["friend owes me money", "lend money to friends pay back"]
+  couples: ["couple split expenses 50/50", "partner shared expenses settle"]
+  colleagues: ["coworker lunch money owe", "office collection split cost"]
+  dinners: ["split the restaurant bill friends", "splitting the check awkward"]
+  dates: ["who pays on a date split"]
+  events: ["party expenses split friends", "concert tickets friend never paid back"]
+  apps: ["splitwise", "expense splitting app", "settle up debts app"]
+
+stackexchange:
+  sites: [money, interpersonal, workplace, travel]
+  queries:
+    flatmates: ["roommate bills", "roommate rent owe"]
+    friends_loans: ["friend owes money", "ask friend to pay back"]
+    trips: ["split trip costs"]
+    dinners: ["split the bill"]
+    colleagues: ["coworker money collection"]
+    couples: ["partner share expenses"]
+
+github:
+  repos: ["spliit-app/spliit", "oss-apps/split-pro", "spiral-project/ihatemoney", "julien-nc/cospend-nc"]
+
+lemmy:
+  instance: "https://lemmy.world"
+  delay_seconds: 60          # robots.txt crawl-delay
+  queries:
+    apps: ["splitwise", "split expenses app"]
+    flatmates: ["roommate owes me money"]
+    friends_loans: ["friend never paid me back"]
+    dinners: ["split the bill"]
+    trips: ["split trip costs"]
+
+mastodon:
+  instance: "https://mastodon.social"
+  tags: [splitwise, billsplitting, splitbills, roommates, expensesharing, spliit, ihatemoney]
+
+blog_comments:
+  sites: ["https://freefincal.com", "https://www.bonobology.com"]
+  queries: ["friend", "roommate", "flatmate", "lend", "borrow", "udhaar", "split"]
+
+youtube:
+  videos_per_query: 8
+  comment_pages: 1
+  queries:
+    flatmates: ["flatmates money problems india", "roommate rent split fight hindi", "PG flatmate paise nahi deta"]
+    trips: ["friends trip expenses split india", "goa trip budget friends hisaab", "group trip money problems friends"]
+    friends_loans: ["dost ko udhaar diya paisa wapas nahi", "how to ask friend to return money hindi", "friend not returning money india"]
+    couples: ["husband wife expense split 50 50 india", "couple finances split bills india"]
+    colleagues: ["office lunch bill split colleagues", "office contribution funny hindi"]
+    dinners: ["splitting restaurant bill with friends awkward", "bill kaun bharega dost comedy"]
+    dates: ["who pays on first date india", "date bill split debate hindi"]
+    events: ["party kharcha dost contribution", "birthday party contribution split friends"]
+    apps: ["splitwise app hindi", "how to split bills app india"]
