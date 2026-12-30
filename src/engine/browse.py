@@ -12,8 +12,6 @@ from src.engine import ROOT, build
 
 TEMPLATE = ROOT / "web" / "engine_records.html"
 PAGE_SIZE = 50
-# Bookkeeping about how the study was run, left out of the download.
-PRIVATE_COLUMNS = ("terms_risk", "delete_by", "is_candidate", "tagger", "codebook_version")
 LABELS = {**{key: label for key, (label, _) in build.SOURCES.items()}, "product_listing": "Product listings"}
 STATUSES = ("pass", "reject", "unsure", "not_read")
 # query parameter -> record field it must equal
@@ -128,7 +126,7 @@ def export_csv(query: dict[str, str]) -> str:
     found = select(rows, query)
     if query.get("status") in STATUSES:
         found = [r for r in found if r["gate"] == query["status"]]
-    columns = [c for c in (rows[0] if rows else []) if c not in ("place", "year", "haystack", *PRIVATE_COLUMNS)]
+    columns = [c for c in (rows[0] if rows else []) if c not in ("place", "year", "haystack", *build.PRIVATE_COLUMNS)]
     handle = io.StringIO()
     writer = csv.writer(handle)
     writer.writerow(columns)

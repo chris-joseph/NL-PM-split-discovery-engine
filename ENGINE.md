@@ -51,6 +51,7 @@ A tag file can list recurring lines (`lim: 14,15`), which gives every listed rec
 - **YouTube:** the API terms require stored data to be refreshed or deleted within 30 days (by about
   25 January 2027 for this collection), and their rule on derived data may cover coding comments.
   `python engine.py purge youtube` lists what would go; add `--apply` to do it, then run `build`.
+  It deletes `site_data/` too; after rebuilding, follow `DEPLOY.md` to remove the old copy from git history.
   It deletes every `.tar.gz` in `backups/` too, including `old-app-uncommitted-2026-12-28.tar.gz`, the only
   copy of the old app's `okf/` vault and `TAG_INDEX.md`. Files it lists under `check_by_hand_for_quotes`
   are not edited.
@@ -60,4 +61,4 @@ A tag file can list recurring lines (`lim: 14,15`), which gives every listed rec
 - **GitHub:** publications built on this data need to be open access.
 - **Reddit:** nothing collected.
 
-`data/` and `backups/` are kept out of git.
+`data/` and `backups/` are kept out of git. `site_data/`, the copy the site serves, is committed.

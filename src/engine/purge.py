@@ -149,6 +149,7 @@ def purge(source: str, apply: bool = False) -> dict[str, Any]:
                 delete.append(path)  # summaries that quote or list these records
     delete += sorted((ROOT / "backups").glob("*.tar.gz"))  # archives hold copies of everything
     delete += [p for p in (ENGINE_DIR / n for n in ("records.csv", "engine.db", "dashboard.html", "dashboard_share.html")) if p.exists()]
+    delete += [p for p in (ROOT / "site_data" / n for n in ("engine.db", "dashboard.html")) if p.exists()]
 
     edits = {str(p.relative_to(ROOT)): f(p, tokens, old_ids, False) for p, f in edit}
     for path in sorted((ROOT / "data/processed").glob("*.sqlite")):

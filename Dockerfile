@@ -6,6 +6,7 @@ COPY engine_app.py ./
 COPY config/ config/
 COPY src/ src/
 COPY web/ web/
+COPY site_data/ data/engine/
 RUN useradd --uid 10001 --no-create-home app
 USER app
 ENV HOST=0.0.0.0 PORT=8080 PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1

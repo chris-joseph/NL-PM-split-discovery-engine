@@ -1,7 +1,10 @@
 """Checks for the parts of the discovery pipeline where a silent error would corrupt findings."""
 
 import re
+import sqlite3
+import tempfile
 import unittest
+from pathlib import Path
 from unittest import mock
 
 from src.engine import browse, build, purge, tagging
@@ -113,6 +116,22 @@ class PurgeTest(unittest.TestCase):
         self.assertEqual(
             purge._drop_numbers(text, {"2", "4"}), "# c\ndefault: shared\nn: 1,3\nloan: \n5|trp|log\n"
         )
+
+
+class SiteDataTest(unittest.TestCase):
+    def test_published_copy_has_no_bookkeeping_columns(self):
+        columns = ["record_id", "title", "text", "translation", "gate", *build.PRIVATE_COLUMNS]
+        rows = [{c: "x" for c in columns} | {"gate": "pass", "terms_risk": "breach_risk"}]
+        with tempfile.TemporaryDirectory() as folder:
+            site = Path(folder)
+            with mock.patch.multiple(build, SITE_DIR=site, SITE_DB=site / "engine.db",
+                                     SITE_DASHBOARD=site / "dashboard.html"):
+                build.write_site_data(rows, columns, "<p>page</p>")
+            db = sqlite3.connect(site / "engine.db")
+            found = [row[1] for row in db.execute("PRAGMA table_info(records)")]
+            db.close()
+            self.assertEqual(found, ["record_id", "title", "text", "translation", "gate"])
+            self.assertNotIn(b"breach_risk", (site / "engine.db").read_bytes())
 
 
 if __name__ == "__main__":

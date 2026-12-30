@@ -1,8 +1,9 @@
-# Keep secrets and collected data out of the image; data is mounted at /app/data/engine.
+# Keep secrets and working data out of the image. Only the published copy in site_data/ goes in.
 *
 !requirements.txt
 !engine_app.py
 !config
 !src
 !web
+!site_data
 **/__pycache__

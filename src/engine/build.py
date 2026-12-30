@@ -13,6 +13,7 @@ import random
 import re
 import sqlite3
 from collections import Counter
+from pathlib import Path
 from typing import Any
 
 from src.engine import ENGINE_DIR, ROOT
@@ -29,6 +30,12 @@ SHARE_COPY = ENGINE_DIR / "dashboard_share.html"  # trimmed to fit an inline pre
 REVIEW_SHEET = ENGINE_DIR / "review_sheet.csv"
 REVIEW_KEY = ENGINE_DIR / "review_key.csv"
 REVIEW_LEGEND = ENGINE_DIR / "review_legend.md"
+# The copy that is committed to git and built into the Docker image. Everything here is public.
+SITE_DIR = ROOT / "site_data"
+SITE_DB = SITE_DIR / "engine.db"
+SITE_DASHBOARD = SITE_DIR / "dashboard.html"
+# Bookkeeping about how the study was run, left out of what the site publishes.
+PRIVATE_COLUMNS = ("terms_risk", "delete_by", "is_candidate", "tagger", "codebook_version")
 
 BASE_COLUMNS = [
     "record_id", "source", "community", "record_type", "app", "url", "direct_link", "posted_at", "title",
@@ -88,9 +95,9 @@ def write_csv(rows: list[dict[str, Any]], columns: list[str]) -> None:
         writer.writerows({c: _safe_cell(row.get(c, "")) for c in columns} for row in rows)
 
 
-def write_db(rows: list[dict[str, Any]], columns: list[str]) -> None:
-    DB_PATH.unlink(missing_ok=True)
-    db = sqlite3.connect(DB_PATH)
+def write_db(rows: list[dict[str, Any]], columns: list[str], path: Path = DB_PATH) -> None:
+    path.unlink(missing_ok=True)
+    db = sqlite3.connect(path)
     db.execute(f"CREATE TABLE records ({', '.join(f'{c} TEXT' for c in columns)})")
     db.executemany(
         f"INSERT INTO records VALUES ({', '.join('?' * len(columns))})",
@@ -101,6 +108,13 @@ def write_db(rows: list[dict[str, Any]], columns: list[str]) -> None:
     db.execute("INSERT INTO records_fts SELECT record_id, title, text, translation FROM records WHERE gate='pass'")
     db.commit()
     db.close()
+
+
+def write_site_data(rows: list[dict[str, Any]], columns: list[str], dashboard: str) -> None:
+    """A fresh database that never held the private columns, and the dashboard beside it."""
+    SITE_DIR.mkdir(exist_ok=True)
+    write_db(rows, [c for c in columns if c not in PRIVATE_COLUMNS], SITE_DB)
+    SITE_DASHBOARD.write_text(dashboard, encoding="utf-8")
 
 
 def _link(url: str) -> str:
@@ -315,7 +329,9 @@ def build() -> dict[str, Any]:
     write_csv(rows, columns)
     write_db(rows, columns)
     payload = dashboard_payload(rows)
-    DASHBOARD.write_text(render(payload), encoding="utf-8")
+    page = render(payload)
+    DASHBOARD.write_text(page, encoding="utf-8")
+    write_site_data(rows, columns, page)
     SHARE_COPY.write_text(render_share(payload), encoding="utf-8")
     reviewed = write_review(rows, fields)
     write_legend(book)
