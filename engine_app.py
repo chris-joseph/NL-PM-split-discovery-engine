@@ -71,7 +71,8 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(len(body)))
         self.send_header("X-Content-Type-Options", "nosniff")
         self.end_headers()
-        self.wfile.write(body)
+        if self.command != "HEAD":
+            self.wfile.write(body)
 
     def _json(self, status: int, value: dict, extra: tuple[tuple[str, str], ...] = ()) -> None:
         self._send(status, json.dumps(value).encode("utf-8"), "application/json; charset=utf-8", extra=extra)
@@ -90,6 +91,9 @@ class Handler(BaseHTTPRequestHandler):
             return False
         self._json(401, {"error": "password needed"}, (("WWW-Authenticate", 'Basic realm="discovery"'),))
         return True
+
+    def do_HEAD(self) -> None:  # noqa: N802
+        self.do_GET()  # uptime checks ask for headers only; _send leaves the body out
 
     def do_GET(self) -> None:  # noqa: N802
         url = urlsplit(self.path)

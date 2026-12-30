@@ -4,10 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Records · Group Expense Split Discovery Engine</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M14.5 2a14 14 0 0 0 0 28z' fill='%23c0362c'/%3E%3Cpath d='M17.5 2a14 14 0 0 1 0 28z' fill='%232b6cb0'/%3E%3C/svg%3E">
 <style>
 /*__FONTS__*/
 /*__BASE_CSS__*/
-.filters input[type=search]{background:transparent;border:0;border-bottom:1px solid var(--faint);padding:2px 0;min-width:200px}
+.search{display:flex;align-items:center;flex:1 1 220px;max-width:360px;color:var(--faint)}
+.filters input[type=search]{color:var(--ink);background:transparent;border:0;border-bottom:1px solid var(--faint);padding:2px 0;flex:1;min-width:0}
 .head{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:baseline;justify-content:space-between;margin:14px 0 4px;font-size:14px;color:var(--soft)}
 .head a{font-weight:600;text-underline-offset:3px}
 .chip{display:inline-flex;gap:8px;align-items:center;background:var(--wash);border-radius:3px;padding:3px 8px;font-size:13px;font-weight:600}
@@ -37,7 +39,7 @@
 .place span.n{text-align:right;font-variant-numeric:tabular-nums}
 .place button{font-weight:550;overflow-wrap:anywhere}
 .place button:hover{text-decoration:underline;text-underline-offset:3px}
-.place a{font-size:12px;color:var(--soft)}
+.place a{font-size:12px;color:var(--soft);white-space:nowrap}
 .more{font-size:13px;font-weight:600;text-decoration:underline;text-underline-offset:3px;padding:6px 0}
 .turn{padding:18px 0 4px}
 .turn .asked{margin:0 0 0 auto;width:fit-content;max-width:80%;background:var(--wash);border-radius:12px 12px 2px 12px;padding:9px 14px;font-weight:600;overflow-wrap:anywhere}
@@ -49,6 +51,7 @@
 @media (max-width:640px){
   .rec{grid-template-columns:minmax(0,1fr)}
   .place{grid-template-columns:minmax(0,1fr) 64px 64px 36px;gap:8px}
+  .place a.ia::after{content:none}
 }
 </style>
 </head>
@@ -56,7 +59,7 @@
 <div class="page">
   <div class="masthead">
     <a class="brand" href="/">Group Expense Split Discovery Engine</a>
-    <nav aria-label="Pages"><a href="/">Findings</a><a href="/records">Records</a><a href="/sources">Sources</a><a href="/ask">Ask</a></nav>
+    <nav aria-label="Pages"><a href="/" class="i i-chart-column">Findings</a><a href="/records" class="i i-list">Records</a><a href="/sources" class="i i-database">Sources</a><a href="/ask" class="i i-message-circle">Ask</a></nav>
   </div>
   <header>
     <h1 id="title"></h1>
@@ -71,22 +74,22 @@
       <label>Step <select id="stage"></select></label>
       <label>Reason <select id="reason"></select></label>
       <label>Year <select id="year"></select></label>
-      <input type="search" id="q" placeholder="Search the text" aria-label="Search the text">
-      <button id="clear">Reset</button>
+      <span class="search i i-search"><input type="search" id="q" placeholder="Search the text" aria-label="Search the text"></span>
+      <button id="clear" class="i i-rotate-ccw">Reset</button>
     </nav>
     <div class="head">
-      <span><span id="count" aria-live="polite"></span> <button class="chip" id="placeChip" hidden></button></span>
-      <a id="download" href="/api/records.csv">Download these as CSV</a>
+      <span><span id="count" aria-live="polite"></span> <button class="chip ia i-x" id="placeChip" hidden></button></span>
+      <a id="download" class="i i-download" href="/api/records.csv">Download these as CSV</a>
     </div>
     <div id="list"></div>
     <div class="pager">
-      <button id="prev">Previous</button><span id="pageNo" class="num"></span><button id="next">Next</button>
+      <button id="prev" class="i i-chevron-left">Previous</button><span id="pageNo" class="num"></span><button id="next" class="ia i-chevron-right">Next</button>
     </div>
   </main>
 
   <main id="sourcesView" hidden>
     <nav class="filters" aria-label="Find a source">
-      <input type="search" id="placeQ" placeholder="Find an app, video, thread or repository" aria-label="Find a source">
+      <span class="search i i-search"><input type="search" id="placeQ" placeholder="Find an app, video, thread or repository" aria-label="Find a source"></span>
     </nav>
     <div id="sourceList"></div>
   </main>
@@ -95,7 +98,7 @@
     <div id="thread" aria-live="polite"></div>
     <form id="askForm">
       <input id="askQ" maxlength="300" autocomplete="off" placeholder="Why do trip balances stay open?" aria-label="Question">
-      <button type="submit">Ask</button>
+      <button type="submit" class="i i-send">Ask</button>
     </form>
   </main>
 </div>
@@ -175,17 +178,17 @@ function body(r) {
 
 function record(r) {
   const code = (field, value, prefix) => value && value !== "-" && value !== "uns" && NAMES[field][value]
-    ? el("span", { text: prefix + NAMES[field][value] }) : null;
+    ? el("span", { class: field === "setting" ? iconClass(field, value) : "", text: prefix + NAMES[field][value] }) : null;
   const codes = [code("setting", r.setting, ""), code("stage", r.stage, "Step: "), code("driver", r.reason, "Reason: "),
     code("workaround", r.workaround, "Does: "), code("need", r.need, "Wants: "), code("outcome", r.outcome, ""),
     r.money === "loan" ? el("span", { text: "Cash loan" }) : null].filter(Boolean);
   return el("article", { class: "rec" },
     el("div", { class: "meta" },
-      el("b", { text: r.source }),
+      el("b", { class: iconClass("source", r.source), text: r.source }),
       r.place ? el("button", { text: r.place, onclick: () => view === "records" ? set({ place: r.place }) : location.href = "/records?" + new URLSearchParams({ place: r.place }) }) : null,
       r.date ? el("div", { text: r.date }) : null,
       el("div", { class: "status " + r.status, text: STATUS[r.status] }),
-      r.url ? el("a", { href: r.url, target: "_blank", rel: "noopener noreferrer", text: "open original" }) : null),
+      r.url ? el("a", { href: r.url, class: "ia i-external-link", target: "_blank", rel: "noopener noreferrer", text: "open original" }) : null),
     el("div", {}, ...body(r),
       r.translation ? el("p", { class: "translation", text: "In English: " + r.translation }) : null,
       codes.length ? el("div", { class: "codes" }, ...codes) : null));
@@ -207,7 +210,8 @@ async function load() {
   options("source", data.sources, "All");
   options("year", data.years.map(y => [y, y]), "Any");
   $("placeChip").hidden = !state.place;
-  $("placeChip").textContent = state.place ? `${state.place}  ×` : "";
+  $("placeChip").textContent = state.place || "";
+  $("placeChip").setAttribute("aria-label", `Remove filter: ${state.place || ""}`);
   $("count").textContent = `${fmt(data.total)} record${data.total === 1 ? "" : "s"}, newest first`;
   $("list").replaceChildren(...data.rows.map(record));
   if (!data.rows.length) $("list").append(el("p", { class: "dek", text: "No records match these filters." }));
@@ -230,7 +234,7 @@ function startRecords() {
   $("q").addEventListener("input", e => { clearTimeout(wait); wait = setTimeout(() => set({ q: e.target.value.trim() }), 250); });
   $("clear").addEventListener("click", () => { state = {}; $("q").value = ""; ["setting", "stage", "reason"].forEach(id => $(id).value = ""); load(); });
   $("placeChip").addEventListener("click", () => set({ place: "" }));
-  $("prev").addEventListener("click", () => { set({ page: String((+state.page || 1) - 1) }); scrollTo(0, 0); });
+  $("prev").addEventListener("click", () => { set({ page: +state.page > 2 ? String(+state.page - 1) : "" }); scrollTo(0, 0); });
   $("next").addEventListener("click", () => { set({ page: String((+state.page || 1) + 1) }); scrollTo(0, 0); });
   $("recordsView").hidden = false;
   load();
@@ -247,7 +251,7 @@ function drawSources(sources) {
     if (q && !found.length) return null;
     const shown = opened.has(s.key) ? found : found.slice(0, 8);
     return el("section", { class: "source" },
-      el("h2", {}, el("button", { text: s.label, onclick: () => go({ source: s.key }) })),
+      el("h2", {}, el("button", { class: iconClass("source", s.label), text: s.label, onclick: () => go({ source: s.key }) })),
       el("p", { text: `${fmt(s.collected)} collected, ${s.read < s.collected ? `${fmt(s.read)} read, ` : ""}${fmt(s.relevant)} relevant`
         + (s.from ? ` · ${s.from.slice(0, 4)} to ${s.to.slice(0, 4)}` : "") }),
       el("div", { class: "place th" }, el("span", { text: s.places.length === 1 ? "1 place" : `${fmt(s.places.length)} places` }),
@@ -255,7 +259,7 @@ function drawSources(sources) {
       ...shown.map(p => el("div", { class: "place" },
         el("button", { text: p.name || "(no title)", onclick: () => go(p.name ? { source: s.key, place: p.name } : { source: s.key }) }),
         el("span", { class: "n", text: fmt(p.collected) }), el("span", { class: "n", text: fmt(p.relevant) }),
-        p.url ? el("a", { href: p.url, target: "_blank", rel: "noopener noreferrer", text: "open" }) : el("span"))),
+        p.url ? el("a", { href: p.url, class: "ia i-external-link", target: "_blank", rel: "noopener noreferrer", text: "open" }) : el("span"))),
       found.length > 8 ? el("button", { class: "more", text: opened.has(s.key) ? "Show fewer" : `Show all ${fmt(found.length)}`,
         onclick: () => { opened.has(s.key) ? opened.delete(s.key) : opened.add(s.key); drawSources(sources); } }) : null);
   }).filter(Boolean));

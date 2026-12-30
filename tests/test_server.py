@@ -65,6 +65,12 @@ class TestGuards(unittest.TestCase):
         self.assertIn(engine_app.SHOWN_NAV, served)
         self.assertNotIn(engine_app.HIDDEN_NAV, served)
 
+    def test_head_gives_headers_without_a_body(self) -> None:
+        request = urllib.request.Request(self.base + "/api/health", method="HEAD")
+        with urllib.request.urlopen(request, timeout=5) as reply:
+            self.assertEqual((reply.status, reply.read()), (200, b""))
+            self.assertNotEqual(reply.headers["Content-Length"], "0")
+
     def test_health_check_is_open(self) -> None:
         self.assertEqual(self.status("/api/health", host="10.0.0.1", login=""), 200)
 

@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Group Expense Split Discovery Engine</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M14.5 2a14 14 0 0 0 0 28z' fill='%23c0362c'/%3E%3Cpath d='M17.5 2a14 14 0 0 1 0 28z' fill='%232b6cb0'/%3E%3C/svg%3E">
 <style>
 /*__FONTS__*/
 /* Layout: newsroom graphic. Masthead, one filter line, then charts read top to bottom; quotes sit beside (wide) or under the clicked row (narrow). */
@@ -64,8 +65,58 @@ h2{margin:44px 0 4px;font-size:clamp(21px,3vw,28px);font-weight:800;letter-spaci
 .dim{opacity:.4}
 .num{font-variant-numeric:tabular-nums}
 
+/* Icons. The shapes are from Lucide (lucide.dev). ISC License Copyright (c) for portions of Lucide are held by Cole Bemis 2013-2022 as part of Feather (MIT). All other copyright (c) for Lucide are held by Lucide Contributors 2022. Permission to use, copy, modify, and/or distribute this software for any purpose with or without fee is hereby granted, provided that the above copyright notice and this permission notice appear in all copies. THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
+.i::before,.ia::after{content:"";display:inline-block;width:1.05em;height:1.05em;vertical-align:-.17em;background:currentColor;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
+.i::before{margin-right:.32em}
+.ia::after{margin-left:.28em}
+@media (forced-colors:active){.i::before,.ia::after{forced-color-adjust:none;background:CanvasText}}
+.brand::before{content:"";display:inline-block;width:.9em;height:.9em;margin-right:.45em;vertical-align:-.08em;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M14.5 2a14 14 0 0 0 0 28z' fill='%23c0362c'/%3E%3Cpath d='M17.5 2a14 14 0 0 1 0 28z' fill='%232b6cb0'/%3E%3C/svg%3E") center/contain no-repeat}
+.masthead nav{flex-wrap:wrap}
+@media (max-width:420px){.masthead nav{gap:4px 12px}}
+.i-arrow-left-right{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 3 4 7l4 4'/%3E%3Cpath d='M4 7h16'/%3E%3Cpath d='m16 21 4-4-4-4'/%3E%3Cpath d='M20 17H4'/%3E%3C/svg%3E")}
+.i-baby{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 12h.01'/%3E%3Cpath d='M15 12h.01'/%3E%3Cpath d='M10 16c.5.3 1.2.5 2 .5s1.5-.2 2-.5'/%3E%3Cpath d='M19 6.3a9 9 0 0 1 1.8 3.9 2 2 0 0 1 0 3.6 9 9 0 0 1-17.6 0 2 2 0 0 1 0-3.6A9 9 0 0 1 12 3c2 0 3.5 1.1 3.5 2.5s-.9 2.5-2 2.5c-.8 0-1.5-.4-1.5-1'/%3E%3C/svg%3E")}
+.i-banknote{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='20' height='12' x='2' y='6' rx='2'/%3E%3Ccircle cx='12' cy='12' r='2'/%3E%3Cpath d='M6 12h.01M18 12h.01'/%3E%3C/svg%3E")}
+.i-briefcase{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16'/%3E%3Crect width='20' height='14' x='2' y='6' rx='2'/%3E%3C/svg%3E")}
+.i-calendar-heart{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 10h18V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h7'/%3E%3Cpath d='M8 2v4'/%3E%3Cpath d='M16 2v4'/%3E%3Cpath d='M21.29 14.7a2.43 2.43 0 0 0-2.65-.52c-.3.12-.57.3-.8.53l-.34.34-.35-.34a2.43 2.43 0 0 0-2.65-.53c-.3.12-.56.3-.79.53-.95.94-1 2.53.2 3.74L17.5 22l3.6-3.55c1.2-1.21 1.14-2.8.19-3.74Z'/%3E%3C/svg%3E")}
+.i-chart-column{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 3v16a2 2 0 0 0 2 2h16'/%3E%3Cpath d='M18 17V9'/%3E%3Cpath d='M13 17V5'/%3E%3Cpath d='M8 17v-3'/%3E%3C/svg%3E")}
+.i-chevron-left{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m15 18-6-6 6-6'/%3E%3C/svg%3E")}
+.i-chevron-right{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 18 6-6-6-6'/%3E%3C/svg%3E")}
+.i-circle-check{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='m9 12 2 2 4-4'/%3E%3C/svg%3E")}
+.i-circle-help{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3'/%3E%3Cpath d='M12 17h.01'/%3E%3C/svg%3E")}
+.i-circle-play{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpolygon points='10 8 16 12 10 16 10 8'/%3E%3C/svg%3E")}
+.i-circle-x{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='m15 9-6 6'/%3E%3Cpath d='m9 9 6 6'/%3E%3C/svg%3E")}
+.i-clock{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpolyline points='12 6 12 12 16 14'/%3E%3C/svg%3E")}
+.i-database{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cellipse cx='12' cy='5' rx='9' ry='3'/%3E%3Cpath d='M3 5V19A9 3 0 0 0 21 19V5'/%3E%3Cpath d='M3 12A9 3 0 0 0 21 12'/%3E%3C/svg%3E")}
+.i-download{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4'/%3E%3Cpolyline points='7 10 12 15 17 10'/%3E%3Cline x1='12' x2='12' y1='15' y2='3'/%3E%3C/svg%3E")}
+.i-eraser{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21'/%3E%3Cpath d='M22 21H7'/%3E%3Cpath d='m5 11 9 9'/%3E%3C/svg%3E")}
+.i-external-link{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 3h6v6'/%3E%3Cpath d='M10 14 21 3'/%3E%3Cpath d='M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6'/%3E%3C/svg%3E")}
+.i-git-branch{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cline x1='6' x2='6' y1='3' y2='15'/%3E%3Ccircle cx='18' cy='6' r='3'/%3E%3Ccircle cx='6' cy='18' r='3'/%3E%3Cpath d='M18 9a9 9 0 0 1-9 9'/%3E%3C/svg%3E")}
+.i-heart-crack{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z'/%3E%3Cpath d='m12 13-1-1 2-2-3-3 2-2'/%3E%3C/svg%3E")}
+.i-heart{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z'/%3E%3C/svg%3E")}
+.i-house{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8'/%3E%3Cpath d='M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'/%3E%3C/svg%3E")}
+.i-landmark{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cline x1='3' x2='21' y1='22' y2='22'/%3E%3Cline x1='6' x2='6' y1='18' y2='11'/%3E%3Cline x1='10' x2='10' y1='18' y2='11'/%3E%3Cline x1='14' x2='14' y1='18' y2='11'/%3E%3Cline x1='18' x2='18' y1='18' y2='11'/%3E%3Cpolygon points='12 2 20 7 4 7'/%3E%3C/svg%3E")}
+.i-list{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12h.01'/%3E%3Cpath d='M3 18h.01'/%3E%3Cpath d='M3 6h.01'/%3E%3Cpath d='M8 12h13'/%3E%3Cpath d='M8 18h13'/%3E%3Cpath d='M8 6h13'/%3E%3C/svg%3E")}
+.i-message-circle{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7.9 20A9 9 0 1 0 4 16.1L2 22Z'/%3E%3C/svg%3E")}
+.i-messages-square{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 9a2 2 0 0 1-2 2H6l-4 4V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2z'/%3E%3Cpath d='M18 9h2a2 2 0 0 1 2 2v11l-4-4h-6a2 2 0 0 1-2-2v-1'/%3E%3C/svg%3E")}
+.i-package{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z'/%3E%3Cpath d='M12 22V12'/%3E%3Cpath d='m3.3 7 7.703 4.734a2 2 0 0 0 1.994 0L20.7 7'/%3E%3Cpath d='m7.5 4.27 9 5.15'/%3E%3C/svg%3E")}
+.i-pen-line{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 20h9'/%3E%3Cpath d='M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z'/%3E%3C/svg%3E")}
+.i-plane{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z'/%3E%3C/svg%3E")}
+.i-qr-code{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='5' height='5' x='3' y='3' rx='1'/%3E%3Crect width='5' height='5' x='16' y='3' rx='1'/%3E%3Crect width='5' height='5' x='3' y='16' rx='1'/%3E%3Cpath d='M21 16h-3a2 2 0 0 0-2 2v3'/%3E%3Cpath d='M21 21v.01'/%3E%3Cpath d='M12 7v3a2 2 0 0 1-2 2H7'/%3E%3Cpath d='M3 12h.01'/%3E%3Cpath d='M12 3h.01'/%3E%3Cpath d='M12 16v.01'/%3E%3Cpath d='M16 12h1'/%3E%3Cpath d='M21 12v.01'/%3E%3Cpath d='M12 21v-1'/%3E%3C/svg%3E")}
+.i-repeat{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m17 2 4 4-4 4'/%3E%3Cpath d='M3 11v-1a4 4 0 0 1 4-4h14'/%3E%3Cpath d='m7 22-4-4 4-4'/%3E%3Cpath d='M21 13v1a4 4 0 0 1-4 4H3'/%3E%3C/svg%3E")}
+.i-rotate-ccw{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8'/%3E%3Cpath d='M3 3v5h5'/%3E%3C/svg%3E")}
+.i-search{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.3-4.3'/%3E%3C/svg%3E")}
+.i-send{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z'/%3E%3Cpath d='m21.854 2.147-10.94 10.939'/%3E%3C/svg%3E")}
+.i-smartphone{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='14' height='20' x='5' y='2' rx='2' ry='2'/%3E%3Cpath d='M12 18h.01'/%3E%3C/svg%3E")}
+.i-star{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z'/%3E%3C/svg%3E")}
+.i-swords{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='14.5 17.5 3 6 3 3 6 3 17.5 14.5'/%3E%3Cline x1='13' x2='19' y1='19' y2='13'/%3E%3Cline x1='16' x2='20' y1='16' y2='20'/%3E%3Cline x1='19' x2='21' y1='21' y2='19'/%3E%3Cpolyline points='14.5 6.5 18 3 21 3 21 6 17.5 9.5'/%3E%3Cline x1='5' x2='9' y1='14' y2='18'/%3E%3Cline x1='7' x2='4' y1='17' y2='20'/%3E%3Cline x1='3' x2='5' y1='19' y2='21'/%3E%3C/svg%3E")}
+.i-ticket{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z'/%3E%3Cpath d='M13 5v2'/%3E%3Cpath d='M13 17v2'/%3E%3Cpath d='M13 11v2'/%3E%3C/svg%3E")}
+.i-users{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2'/%3E%3Ccircle cx='9' cy='7' r='4'/%3E%3Cpath d='M22 21v-2a4 4 0 0 0-3-3.87'/%3E%3Cpath d='M16 3.13a4 4 0 0 1 0 7.75'/%3E%3C/svg%3E")}
+.i-utensils{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2'/%3E%3Cpath d='M7 2v20'/%3E%3Cpath d='M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7'/%3E%3C/svg%3E")}
+.i-wallet{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1'/%3E%3Cpath d='M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4'/%3E%3C/svg%3E")}
+.i-x{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 6 6 18'/%3E%3Cpath d='m6 6 12 12'/%3E%3C/svg%3E")}
+
 /* collected */
-.src{display:grid;grid-template-columns:130px minmax(0,1fr) 112px 132px;gap:12px;align-items:center;padding:3px 0;border-bottom:1px solid var(--line);font-size:14px}
+.src{display:grid;grid-template-columns:150px minmax(0,1fr) 112px 132px;gap:12px;align-items:center;padding:3px 0;border-bottom:1px solid var(--line);font-size:14px}
 .src.head{color:var(--faint);font-size:12px;border-bottom-color:var(--faint)}
 .src button.name{font-weight:600}
 .track{position:relative;height:12px}
@@ -123,6 +174,7 @@ h2{margin:44px 0 4px;font-size:clamp(21px,3vw,28px);font-weight:800;letter-spaci
 .heat{display:grid;grid-template-columns:200px repeat(9,minmax(48px,1fr));gap:2px;min-width:660px;font-size:12px}
 .heat .h{align-self:end;text-align:center;font-weight:700;line-height:1.15;padding-bottom:4px}
 .heat .h span{display:block;font-weight:400;color:var(--faint)}
+.heat .h.i::before{display:block;width:16px;height:16px;margin:0 auto 4px}
 .heat .r{font-size:13px;line-height:1.15;align-self:center;padding-right:6px}
 .heat button.c{height:30px;text-align:center;font-variant-numeric:tabular-nums;font-size:12px;border-radius:2px}
 .heat button.c.thin{opacity:.45}
@@ -131,7 +183,8 @@ h2{margin:44px 0 4px;font-size:clamp(21px,3vw,28px);font-weight:800;letter-spaci
 /* ends */
 .duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px 34px}
 .duo h3{margin:0 0 4px;padding-bottom:5px;font-size:13px;border-bottom:2px solid var(--ink)}
-.tally{display:grid;grid-template-columns:150px minmax(0,1fr) 34px;gap:8px;align-items:center;width:100%;padding:4px 0;font-size:13px;line-height:1.2}
+.tally>.i,.src button.name{padding-left:1.4em;text-indent:-1.4em}
+.tally{display:grid;grid-template-columns:168px minmax(0,1fr) 34px;gap:8px;align-items:center;width:100%;padding:4px 0;font-size:13px;line-height:1.2}
 .tally .bar{display:flex;height:13px;background:var(--have);border-radius:0 4px 4px 0;overflow:hidden;min-width:2px}
 .tally .bar i{background:var(--stuck)}
 .tally .v{text-align:right;font-variant-numeric:tabular-nums;color:var(--soft)}
@@ -183,7 +236,7 @@ h2{margin:44px 0 4px;font-size:clamp(21px,3vw,28px);font-weight:800;letter-spaci
   .pair{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
   .pair .who{grid-column:1 / -1;grid-row:1;text-align:left;margin-bottom:3px}
   .pair .who span{display:inline;margin-left:6px}
-  .src{grid-template-columns:100px minmax(0,1fr) 92px;gap:8px}
+  .src{grid-template-columns:112px minmax(0,1fr) 92px;gap:8px}
   .src .years,.src .yh{display:none}
 }
 @media (prefers-reduced-motion:no-preference){.cell .bar,.side .bar,.track span{transition:width .25s ease}}
@@ -193,7 +246,7 @@ h2{margin:44px 0 4px;font-size:clamp(21px,3vw,28px);font-weight:800;letter-spaci
 <div class="page">
   <div class="masthead">
     <span class="brand">Group Expense Split Discovery Engine</span>
-    <nav id="pages" aria-label="Pages" hidden><a href="/" aria-current="page">Findings</a><a href="/records">Records</a><a href="/sources">Sources</a><a href="/ask">Ask</a></nav>
+    <nav id="pages" aria-label="Pages" hidden><a href="/" aria-current="page" class="i i-chart-column">Findings</a><a href="/records" class="i i-list">Records</a><a href="/sources" class="i i-database">Sources</a><a href="/ask" class="i i-message-circle">Ask</a></nav>
   </div>
   <header>
     <h1>From split to settled</h1>
@@ -205,7 +258,7 @@ h2{margin:44px 0 4px;font-size:clamp(21px,3vw,28px);font-weight:800;letter-spaci
     <label for="fSince">Since <select id="fSince"></select></label>
     <label for="fLoans"><input type="checkbox" id="fLoans"> Include cash loans</label>
     <label for="fLimits"><input type="checkbox" id="fLimits" checked> Include daily-limit posts</label>
-    <button id="reset" hidden>Reset</button>
+    <button id="reset" class="i i-rotate-ccw" hidden>Reset</button>
   </nav>
 
   <div class="cols">
@@ -273,6 +326,14 @@ const NAMES = {
   workaround: { man: "spreadsheet or notes", trn: "take turns", pot: "pool money first", wof: "let it go", ask: "ask directly", tac: "social pressure", leg: "written or legal", hak: "trick the app", swi: "switch app", sep: "pay own share", rte: "re-route debts", dec: "stop lending" },
   need: { prt: "settle part of a bill", rem: "reminders", pin: "pay inside the app", bdn: "show why I owe", acc: "correct maths", ntg: "net across groups", cnf: "confirm it is settled", und: "undo and history", fre: "no entry limits", cap: "faster entry", spr: "flexible splits", cur: "currencies", arc: "archive old balances", shr: "export or share", sgn: "join without sign-up", own: "see my own spending", oth: "something else" },
 };
+/* Icon for each code, and for each source by its label. */
+const ICONS = {
+  setting: { trp: "plane", flt: "house", cpl: "heart", frd: "users", fam: "baby", col: "briefcase", din: "utensils", dat: "calendar-heart", evt: "ticket" },
+  outcome: { set: "circle-check", dly: "clock", unp: "circle-x", wof: "eraser", dsp: "swords", hrm: "heart-crack" },
+  channel: { csh: "banknote", upi: "qr-code", bnk: "landmark", p2p: "wallet", app: "smartphone", rot: "repeat", ntd: "arrow-left-right" },
+  source: { "Google Play": "star", "App Store": "star", "YouTube comments": "circle-play", "Hacker News": "messages-square", "Stack Exchange": "circle-help", "Lemmy": "messages-square", "Mastodon": "messages-square", "Blog comments": "pen-line", "DEV": "pen-line", "GitHub": "git-branch", "Product listings": "package" },
+};
+const iconClass = (group, key) => ICONS[group][key] ? `i i-${ICONS[group][key]}` : "";
 const name = (f, i) => NAMES[f][C[f][i]] || C[f][i];
 const APPS = { "Gpay In": "Google Pay", "Phonepe": "PhonePe", "Settleup": "Settle Up", "Splitkaro": "SplitKaro" };
 const $ = id => document.getElementById(id);
@@ -388,7 +449,7 @@ function quoteNode(q) {
   const meta = [D.sourceLabels[r[SRC]], APPS[app] || app, date.slice(0, 7), r[SET] !== idx("setting", "uns") ? name("setting", r[SET]) : ""].filter(Boolean).join(" · ");
   return el("figure", { class: "q" }, block,
     translation ? el("div", { class: "tr", text: translation }) : null,
-    el("div", { class: "meta" }, meta + " · ", url ? el("a", { href: url, target: "_blank", rel: "noopener noreferrer", text: "open" }) : null));
+    el("div", { class: "meta" }, meta + " · ", url ? el("a", { href: url, class: "ia i-external-link", target: "_blank", rel: "noopener noreferrer", text: "open" }) : null));
 }
 
 function spread(quotes) {
@@ -414,7 +475,7 @@ function reader() {
     : !quotes.length && total ? `${fmt(total)} post${total === 1 ? "" : "s"}, not quoted in this trimmed copy. The full dashboard has every quote.`
     : quotes.length < total ? `${fmt(total)} posts, ${fmt(quotes.length)} quoted here` : `${fmt(total)} post${total === 1 ? "" : "s"}`;
   node.replaceChildren(
-    el("header", {}, el("h3", { text: selTitle(sel) }), sel ? el("button", { id: "clear", text: "Clear", onclick: () => select(sel) }) : ""),
+    el("header", {}, el("h3", { text: selTitle(sel) }), sel ? el("button", { id: "clear", class: "i i-x", text: "Clear", onclick: () => select(sel) }) : ""),
     el("div", { class: "count", text: count }),
     ...quotes.slice(0, shown).map(quoteNode),
     ...(quotes.length > shown ? [el("button", { id: "moreQuotes", text: "Show more", onclick: () => { shown += 10; reader(); } })] : []));
@@ -530,7 +591,7 @@ function heat() {
   const list = byReason(rows, 10);
   const cells = list.map(x => groups.map(c => c.rows.filter(r => r[DRV] === x.d).length));
   const max = Math.max(1, ...cells.flatMap(row => row.map((k, i) => groups[i].rows.length >= 30 ? pct(k, groups[i].rows.length) : 0)));
-  const out = [el("div"), ...groups.map(c => el("div", { class: "h" }, name("setting", c.g), el("span", { class: "num", text: fmt(c.rows.length) })))];
+  const out = [el("div"), ...groups.map(c => el("div", { class: "h " + iconClass("setting", C.setting[c.g]) }, name("setting", c.g), el("span", { class: "num", text: fmt(c.rows.length) })))];
   list.forEach((x, j) => {
     out.push(mark(el("button", { class: "r", text: name("driver", x.d) }), { d: x.d }));
     groups.forEach((c, i) => {
@@ -557,7 +618,7 @@ function tallies(id, title, field, col, key) {
   if (field === "channel") list.sort((a, b) => b.rows.length - a.rows.length);
   $(id).replaceChildren(el("h3", { text: `${title} (${fmt(stated)} posts)` }), ...list.map(x => {
     const bad = x.rows.filter(r => r[POL] === 0).length;
-    const b = el("button", { class: "tally" }, el("span", { text: name(field, x.i) }),
+    const b = el("button", { class: "tally" }, el("span", { class: iconClass(field, C[field][x.i]), text: name(field, x.i) }),
       el("span", {}, el("span", { class: "bar", style: `width:${pct(x.rows.length, max)}%` }, el("i", { style: `width:${pct(bad, x.rows.length)}%` }))),
       el("span", { class: "v", text: fmt(x.rows.length) }));
     tip(b, `${name(field, x.i)}: ${x.rows.length} posts, ${bad} of them a bad experience`);
@@ -609,7 +670,7 @@ function sources() {
     ...D.sources.map(s => {
       const top = Math.max(1, ...Object.values(s.years).map(v => v[0]));
       const row = el("div", { class: "src" + (state.type >= 0 && s.type !== state.type ? " dim" : "") },
-        mark(el("button", { class: "name", text: s.label }), { src: s.index }),
+        mark(el("button", { class: "name " + iconClass("source", s.label), text: s.label }), { src: s.index }),
         tip(el("div", { class: "track" }, el("span", { class: "all", style: `width:${pct(s.collected, max)}%` }), ...(part ? [el("span", { class: "read", style: `width:${pct(s.read, max)}%` })] : []), el("span", { class: "rel", style: `width:${pct(s.kept, max)}%` })),
           `${s.label}: ${fmt(s.collected)} collected, ${part ? `${fmt(s.read)} read, ` : ""}${fmt(s.kept)} relevant`),
         el("span", { class: "of num" }, el("b", { text: fmt(s.kept) }), ` of ${fmt(s.read)}`),
