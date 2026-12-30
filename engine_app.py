@@ -29,6 +29,9 @@ from src.engine.build import DASHBOARD, DB_PATH
 from src.engine.env import load_env_file
 
 MAX_BODY = 4096
+# The dashboard file hides its page links, which lead nowhere when the file is opened by itself.
+HIDDEN_NAV = b'<nav id="pages" aria-label="Pages" hidden>'
+SHOWN_NAV = b'<nav id="pages" aria-label="Pages">'
 LOOPBACK = ("127.0.0.1", "localhost")
 
 _asked: deque[float] = deque()
@@ -109,7 +112,8 @@ class Handler(BaseHTTPRequestHandler):
         if url.path in ("/", "/index.html"):
             if not DASHBOARD.exists():
                 return self._json(404, {"error": "Run: python engine.py build"})
-            return self._send(200, DASHBOARD.read_bytes(), "text/html; charset=utf-8")
+            page = DASHBOARD.read_bytes().replace(HIDDEN_NAV, SHOWN_NAV, 1)
+            return self._send(200, page, "text/html; charset=utf-8")
         return self._json(404, {"error": "not found"})
 
     def do_POST(self) -> None:  # noqa: N802

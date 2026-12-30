@@ -658,9 +658,6 @@ function init() {
     if (rgb) document.documentElement.dataset.theme = (+rgb[0] + +rgb[1] + +rgb[2]) / 3 > (getComputedStyle(document.body).color.startsWith("color(") ? .55 : 140) ? "dark" : "light";
   }
   draw();
-  if (["127.0.0.1", "localhost"].includes(location.hostname)) {
-    $("pages").hidden = false;  // Records, Sources and Ask are served, not part of this file
-  }
 }
 
 if (D) init();

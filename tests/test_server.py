@@ -2,14 +2,17 @@
 
 import base64
 import os
+import tempfile
 import threading
 import unittest
 import urllib.error
 import urllib.request
 from http.server import ThreadingHTTPServer
+from pathlib import Path
 from unittest import mock
 
 import engine_app
+from src.engine import build
 
 
 class Quiet(engine_app.Handler):
@@ -47,6 +50,20 @@ class TestGuards(unittest.TestCase):
         self.assertEqual(self.status("/nothing", login="u:wrong"), 401)
         self.assertEqual(self.status("/nothing", host="elsewhere.example"), 403)
         self.assertEqual(self.status("/api/ask", login="", body=b'{"question":"x"}'), 401)
+
+    def test_served_dashboard_shows_the_other_pages(self) -> None:
+        template = build.TEMPLATE.read_bytes()
+        self.assertIn(engine_app.HIDDEN_NAV, template)
+        with tempfile.TemporaryDirectory() as folder:
+            dashboard = Path(folder) / "dashboard.html"
+            dashboard.write_bytes(template)
+            with mock.patch.object(engine_app, "DASHBOARD", dashboard):
+                request = urllib.request.Request(self.base + "/", headers={
+                    "Host": "discovery.example", "Authorization": "Basic " + base64.b64encode(b"u:p").decode()})
+                with urllib.request.urlopen(request, timeout=5) as reply:
+                    served = reply.read()
+        self.assertIn(engine_app.SHOWN_NAV, served)
+        self.assertNotIn(engine_app.HIDDEN_NAV, served)
 
     def test_health_check_is_open(self) -> None:
         self.assertEqual(self.status("/api/health", host="10.0.0.1", login=""), 200)
