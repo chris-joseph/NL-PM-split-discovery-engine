@@ -17,6 +17,7 @@ from typing import Any
 
 from src.engine import ENGINE_DIR, ROOT
 from src.engine.corpus import load_corpus
+from src.engine.redact import redact_pii
 from src.engine.tagging import load_codebook, load_tags
 
 TEMPLATE = ROOT / "web" / "engine_template.html"
@@ -72,6 +73,10 @@ def _rows(corpus: list[dict[str, Any]], tags: dict[str, dict[str, Any]],
         row = {c: record.get(c, "") for c in BASE_COLUMNS}
         row.update({c: tag.get(c, "") for c in columns if c not in row})
         row["gate"] = tag.get("gate") or "not_read"
+        # Again at build time, so a better rule reaches records collected before it.
+        for column in ("title", "parent_text", "text", "translation", "evidence"):
+            if row.get(column):
+                row[column] = redact_pii(str(row[column]))[0]
         rows.append(row)
     return rows
 

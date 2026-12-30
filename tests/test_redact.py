@@ -26,6 +26,21 @@ class TestRedaction(unittest.TestCase):
         self.assertEqual(counts["phone"], 1)
         self.assertEqual(counts["upi_id"], 1)
 
+    def test_redacts_names_stuck_to_other_text_and_in_profile_links(self) -> None:
+        for raw, secret in (("@ravi123भाई मै", "ravi123"), ("@王小-TEAM hello", "王小"), ("@90daysman I paid", "90days"),
+                            ("posted by u/Rent_Guy on r/x", "Rent_Guy"), ("[Mike](https://lemmy.x/u/mikey)", "mike"),
+                            ("see linkedin.com/in/jane-doe-12 now", "jane-doe")):
+            self.assertNotIn(secret.lower(), redact_pii(raw)[0].lower(), raw)
+
+    def test_redacts_addresses_and_passwords_pasted_from_logs(self) -> None:
+        for raw, secret in (('"remoteAddr":"91.20.30.40"', "91.20"), ("from 204.7.6.5 by admin", "204.7"),
+                            ('POSTGRES_PASSWORD="Hunter2222"', "Hunter2222")):
+            self.assertNotIn(secret, redact_pii(raw)[0], raw)
+
+    def test_leaves_numbers_that_are_not_people(self) -> None:
+        for raw in ("Nextcloud 31.0.9.1 and Chrome/150.0.0.0", "@1000 subscribers", "left a @$20 bill"):
+            self.assertEqual(redact_pii(raw)[0], raw)
+
 
 if __name__ == "__main__":
     unittest.main()
